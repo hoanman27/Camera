@@ -3,19 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#090b10" />
+  <meta name="theme-color" content="#f4f6f9" />
   <title>Clean Cam</title>
   <style>
     :root {
-      --bg: #090b10;
-      --surface: rgba(255, 255, 255, 0.055);
-      --border: rgba(255, 255, 255, 0.13);
-      --text: #f3f6fb;
-      --muted: #9aa7ba;
-      --accent: #7aa2ff;
-      --ok: #4ade80;
-      --err: #f87171;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #1b1f24;
+      --muted: #5b6472;
+      --line: rgba(27, 31, 36, 0.12);
+      --word: #185abd;
+      --excel: #107c41;
+      --ppt: #c43e1c;
+      --ok: #107c41;
+      --warn: #b45309;
+      --err: #c43e1c;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -23,10 +27,10 @@
       width: 100%;
       height: 100%;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       overflow: hidden;
       touch-action: manipulation;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
     }
 
     /* Màn hình xem camera */
@@ -36,11 +40,10 @@
       display: none;
       background: #000;
       opacity: 0;
-      transform: scale(1.015);
-      transition: opacity 0.45s var(--ease), transform 0.55s var(--ease);
+      transition: opacity 0.3s var(--ease);
     }
     #camStage.active { display: block; }
-    #camStage.shown { opacity: 1; transform: scale(1); }
+    #camStage.shown { opacity: 1; }
 
     video {
       width: 100vw;
@@ -56,30 +59,15 @@
       left: max(12px, env(safe-area-inset-left));
       top: max(12px, env(safe-area-inset-top));
       z-index: 20;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 9px;
-      border-radius: 8px;
-      background: rgba(9, 11, 16, 0.62);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(8px);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(16, 19, 24, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: #ffffff;
-      font: 700 11px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace;
-      letter-spacing: 0.25px;
+      font: 700 13px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace;
       pointer-events: none;
       opacity: 1;
-    }
-    #fpsDot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--ok);
-      box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
-    }
-    #resTag {
-      color: rgba(255, 255, 255, 0.72);
-      font-weight: 600;
+      transition: color 0.18s ease;
     }
 
     #fsBtn {
@@ -87,280 +75,243 @@
       right: max(18px, env(safe-area-inset-right));
       bottom: max(22px, env(safe-area-inset-bottom));
       z-index: 20;
-      padding: 12px 18px;
+      padding: 11px 17px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      background: rgba(15, 18, 25, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(24, 90, 189, 0.85);
       color: #fff;
-      font: 600 14px/1 system-ui, -apple-system, sans-serif;
-      backdrop-filter: blur(8px);
+      font: 600 14px/1 "Segoe UI", system-ui, sans-serif;
       opacity: 1;
-      transition: opacity 0.9s var(--ease), transform 0.16s var(--ease);
+      transition: opacity 0.9s var(--ease), transform 0.14s var(--ease);
       cursor: pointer;
     }
     #fsBtn.faded { opacity: 0.08; }
     #fsBtn.faded:active, #fsBtn:active { opacity: 1; transform: scale(0.96); transition: none; }
 
-    /* Lớp onboarding */
+    /* Lớp onboarding phong cách Office Fluent */
     .screen {
       position: fixed;
       inset: 0;
       z-index: 40;
       display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       background:
-        radial-gradient(620px 340px at 14% 12%, rgba(122, 162, 255, 0.18), transparent 60%),
-        radial-gradient(520px 320px at 88% 88%, rgba(74, 222, 128, 0.11), transparent 62%),
+        linear-gradient(180deg, rgba(24, 90, 189, 0.06) 0%, rgba(16, 124, 65, 0.04) 52%, rgba(196, 62, 28, 0.05) 100%),
         var(--bg);
       overflow-y: auto;
       opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.35s var(--ease), transform 0.42s var(--ease);
+      transform: translateY(10px);
+      transition: opacity 0.28s var(--ease), transform 0.32s var(--ease);
     }
     .screen.active { display: flex; }
     .screen.shown { opacity: 1; transform: translateY(0); }
 
-    /* Lưới mờ tinh tế */
-    .screen::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: radial-gradient(circle at 50% 45%, #000 20%, transparent 78%);
+    .office-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
     }
 
-    .badge {
-      position: relative;
-      align-self: flex-start;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.45px;
-      color: #d6dfee;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--border);
+    /* Thanh 3 màu Word / Excel / PowerPoint */
+    .suite-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 4px;
     }
+    .suite-bar i:nth-child(1) { background: var(--word); display: block; }
+    .suite-bar i:nth-child(2) { background: var(--excel); display: block; }
+    .suite-bar i:nth-child(3) { background: var(--ppt); display: block; }
 
-    .hero {
-      position: relative;
-      max-width: 520px;
-      margin: auto 0;
-    }
-    .hero h1 {
-      font-size: clamp(25px, 5.6vw, 36px);
-      line-height: 1.22;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 12px;
-      background: linear-gradient(135deg, #ffffff 0%, #c6d4ec 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero p {
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1.58;
-    }
-
-    .tap-hint {
-      position: relative;
-      text-align: center;
-      color: #e4ebf6;
-      font-size: 14px;
-      padding: 15px 18px;
-      border-radius: 15px;
-      border: 1px solid rgba(122, 162, 255, 0.28);
-      background: linear-gradient(180deg, rgba(122, 162, 255, 0.09), rgba(255, 255, 255, 0.03));
-      animation: softPulse 2.6s var(--ease) infinite;
-    }
-    @keyframes softPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(122, 162, 255, 0); opacity: 0.82; }
-      50% { box-shadow: 0 0 24px -4px rgba(122, 162, 255, 0.28); opacity: 1; }
-    }
-
-    /* Thẻ cấu hình có viền sáng chạy nhẹ */
-    .perm-card {
-      position: relative;
-      margin: 14px auto;
-      padding: 20px 18px;
-      border-radius: 22px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.035));
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
+    .card-body {
+      padding: 22px 20px 24px;
       display: flex;
       flex-direction: column;
       gap: 16px;
-      max-width: 520px;
-      width: 100%;
-      overflow: hidden;
-    }
-    .perm-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 22px;
-      padding: 1px;
-      background: linear-gradient(120deg, transparent 25%, rgba(122, 162, 255, 0.45) 50%, transparent 75%);
-      background-size: 240% 240%;
-      animation: sheenBorder 7s linear infinite;
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-    }
-    @keyframes sheenBorder {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
     }
 
-    .perm-btn, .chip-btn, .finish-btn {
-      position: relative;
-      overflow: hidden;
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .ripple {
-      position: absolute;
+    .suite-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill.w { background: var(--word); }
+    .pill.e { background: var(--excel); }
+    .pill.p { background: var(--ppt); }
+
+    .step-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 4px 10px;
       border-radius: 999px;
-      transform: translate(-50%, -50%) scale(0);
-      background: rgba(255, 255, 255, 0.28);
-      pointer-events: none;
-      animation: rippleAnim 0.55s var(--ease) forwards;
-    }
-    @keyframes rippleAnim {
-      to { transform: translate(-50%, -50%) scale(3.4); opacity: 0; }
+      background: var(--surface-2);
+      border: 1px solid var(--line);
     }
 
+    /* Bước 1: cân đối tỉ lệ chữ, không dư khoảng trống */
+    .welcome-title {
+      font-size: clamp(20px, 4.4vw, 26px);
+      line-height: 1.28;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .welcome-sub {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .welcome-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid rgba(24, 90, 189, 0.25);
+      color: var(--word);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s var(--ease), transform 0.12s var(--ease);
+    }
+    .welcome-cta:active { transform: scale(0.99); background: rgba(24, 90, 189, 0.09); }
+
+    /* Bước 2 */
     .perm-btn {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 15px 16px;
-      border-radius: 15px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      font-size: 15px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(24, 90, 189, 0.28);
+      background: rgba(24, 90, 189, 0.06);
+      color: var(--ink);
+      font-size: 14.5px;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
-      transition: transform 0.14s var(--ease), background 0.25s var(--ease), border-color 0.25s var(--ease);
+      transition: background 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.12s var(--ease);
     }
-    .perm-btn:active { transform: scale(0.985); }
+    .perm-btn:active { transform: scale(0.99); }
     .perm-btn.granted {
-      background: rgba(74, 222, 128, 0.14);
-      border-color: rgba(74, 222, 128, 0.55);
+      background: rgba(16, 124, 65, 0.09);
+      border-color: rgba(16, 124, 65, 0.45);
     }
 
     .status-icon {
-      flex: 0 0 30px;
-      height: 30px;
-      border-radius: 999px;
+      flex: 0 0 28px;
+      height: 28px;
+      border-radius: 7px;
       display: grid;
       place-items: center;
-      font-size: 15px;
-      font-weight: 800;
-      background: rgba(248, 113, 113, 0.18);
+      font-size: 14px;
+      font-weight: 700;
+      background: rgba(196, 62, 28, 0.12);
       color: var(--err);
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      transition: transform 0.28s var(--ease), background 0.25s var(--ease), color 0.25s var(--ease);
     }
     .perm-btn.granted .status-icon {
-      background: rgba(74, 222, 128, 0.24);
+      background: rgba(16, 124, 65, 0.16);
       color: var(--ok);
-      border-color: rgba(74, 222, 128, 0.62);
-      transform: scale(1.06);
     }
 
     .perm-note {
-      min-height: 18px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
-      line-height: 1.45;
+      margin-top: -8px;
     }
-    .perm-note.err { color: #fca5a5; }
-    .perm-note.ok { color: #86efac; }
+    .perm-note.ok { color: var(--ok); }
+    .perm-note.err { color: var(--err); }
 
     .picker-group {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
     .picker-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      font-size: 12px;
     }
     .picker-label {
-      font-size: 12px;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.55px;
-      color: #cbd5e1;
+      color: var(--ink);
     }
     .picker-sub {
-      font-size: 12px;
-      color: #94a3b8;
+      color: var(--muted);
     }
     .chip-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
     .chip-btn {
-      flex: 1 1 68px;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: var(--surface);
-      color: #cbd5e1;
+      flex: 1 1 66px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), opacity 0.18s var(--ease);
+      transition: background 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
     }
     .chip-btn.active {
-      background: #ffffff;
-      color: var(--bg);
-      border-color: #ffffff;
-      box-shadow: 0 6px 18px -6px rgba(255, 255, 255, 0.45);
+      background: var(--word);
+      border-color: var(--word);
+      color: #fff;
     }
     .chip-btn:disabled {
-      opacity: 0.3;
+      opacity: 0.36;
       cursor: not-allowed;
     }
 
     .finish-btn {
-      position: relative;
       width: 100%;
-      max-width: 520px;
-      align-self: center;
-      padding: 16px 20px;
-      border-radius: 16px;
+      padding: 13px 18px;
+      border-radius: 10px;
       border: none;
-      font-size: 16px;
+      background: var(--excel);
+      color: #fff;
+      font-size: 15px;
       font-weight: 700;
-      background: linear-gradient(180deg, #ffffff, #e6edf8);
-      color: var(--bg);
       cursor: pointer;
-      box-shadow: 0 12px 28px -10px rgba(122, 162, 255, 0.45);
-      transition: opacity 0.2s var(--ease), transform 0.14s var(--ease);
+      transition: opacity 0.18s var(--ease), transform 0.12s var(--ease);
     }
     .finish-btn:disabled {
-      opacity: 0.35;
-      box-shadow: none;
+      opacity: 0.38;
       cursor: not-allowed;
     }
-    .finish-btn:not(:disabled):active { transform: scale(0.985); }
+    .finish-btn:not(:disabled):active { transform: scale(0.99); }
 
     #errWrap {
       position: fixed;
@@ -379,81 +330,97 @@
       color: #fff;
       font: 600 13px/1 sans-serif;
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation: none !important;
-        transition: none !important;
-      }
-    }
   </style>
 </head>
 <body>
-  <!-- Bước 1: Chào mừng -->
+  <!-- Bước 1 -->
   <section id="stepWelcome" class="screen active shown" aria-label="Giới thiệu">
-    <span class="badge">CLEAN CAM · BƯỚC 1/2</span>
-    <div class="hero">
-      <h1>Đây là trang web truy cập camera trước của điện thoại</h1>
-      <p>Giao diện gọn nhẹ để kiểm tra luồng hình, FPS và chế độ toàn màn hình trước khi phát.</p>
+    <div class="office-card">
+      <div class="suite-bar"><i></i><i></i><i></i></div>
+      <div class="card-body">
+        <div class="top-row">
+          <div class="suite-pills" aria-hidden="true">
+            <span class="pill w">W</span>
+            <span class="pill e">X</span>
+            <span class="pill p">P</span>
+          </div>
+          <span class="step-tag">Bước 1 / 2</span>
+        </div>
+        <h1 class="welcome-title">Đây là trang web truy cập camera sau của điện thoại</h1>
+        <p class="welcome-sub">Xem trước camera sau gọn nhẹ, chọn cấu hình an toàn theo máy và hiển thị FPS trực tiếp.</p>
+        <button id="nextStepBtn" class="welcome-cta" type="button">
+          <span>Click vào màn hình để tới bước tiếp theo</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
     </div>
-    <div class="tap-hint">Click vào màn hình để tới bước tiếp theo</div>
   </section>
 
-  <!-- Bước 2: Yêu cầu quyền camera + hồ sơ máy + độ phân giải & FPS -->
+  <!-- Bước 2 -->
   <section id="stepPerm" class="screen" aria-label="Cấp quyền camera">
-    <span class="badge">CLEAN CAM · BƯỚC 2/2</span>
-
-    <div class="perm-card">
-      <button id="reqCamBtn" class="perm-btn" type="button">
-        <span>Bấm vào đây để yêu cầu truy cập camera trước</span>
-        <span id="permIcon" class="status-icon" aria-hidden="true">✕</span>
-      </button>
-      <div id="permNote" class="perm-note">Trạng thái: Chưa cấp quyền camera trước.</div>
-
-      <div class="picker-group">
-        <div class="picker-head">
-          <div class="picker-label">Cấu hình máy</div>
-          <div id="tierNote" class="picker-sub">An toàn · tối đa 1080p / 60 FPS</div>
+    <div class="office-card">
+      <div class="suite-bar"><i></i><i></i><i></i></div>
+      <div class="card-body">
+        <div class="top-row">
+          <div class="suite-pills" aria-hidden="true">
+            <span class="pill w">W</span>
+            <span class="pill e">X</span>
+            <span class="pill p">P</span>
+          </div>
+          <span class="step-tag">Bước 2 / 2</span>
         </div>
-        <div id="tierGroup" class="chip-row" role="group" aria-label="Cấu hình máy">
-          <button class="chip-btn active" type="button" data-tier="mid">Máy trung bình</button>
-          <button class="chip-btn" type="button" data-tier="high">Máy mạnh (4K · 120 FPS)</button>
-        </div>
-      </div>
 
-      <div class="picker-group">
-        <div class="picker-label">Độ phân giải</div>
-        <div id="resGroup" class="chip-row" role="group" aria-label="Độ phân giải">
-          <button class="chip-btn" type="button" data-w="854" data-h="480" data-label="480p" data-tier-min="mid">480p</button>
-          <button class="chip-btn active" type="button" data-w="1404" data-h="790" data-label="790p" data-tier-min="mid">790p</button>
-          <button class="chip-btn" type="button" data-w="1920" data-h="1080" data-label="1080p" data-tier-min="mid">1080p</button>
-          <button class="chip-btn" type="button" data-w="3840" data-h="2160" data-label="4K" data-tier-min="high" disabled>4K</button>
-        </div>
-      </div>
+        <button id="reqCamBtn" class="perm-btn" type="button">
+          <span>Bấm vào đây để yêu cầu truy cập camera sau</span>
+          <span id="permIcon" class="status-icon" aria-hidden="true">✕</span>
+        </button>
+        <div id="permNote" class="perm-note">Trạng thái: Chưa cấp quyền camera sau.</div>
 
-      <div class="picker-group">
-        <div class="picker-label">FPS</div>
-        <div id="fpsGroup" class="chip-row" role="group" aria-label="FPS">
-          <button class="chip-btn" type="button" data-fps="30" data-tier-min="mid">30</button>
-          <button class="chip-btn" type="button" data-fps="45" data-tier-min="mid">45</button>
-          <button class="chip-btn active" type="button" data-fps="60" data-tier-min="mid">60</button>
-          <button class="chip-btn" type="button" data-fps="90" data-tier-min="high" disabled>90</button>
-          <button class="chip-btn" type="button" data-fps="120" data-tier-min="high" disabled>120</button>
+        <div class="picker-group">
+          <div class="picker-head">
+            <span class="picker-label">Cấu hình máy</span>
+            <span id="tierNote" class="picker-sub">An toàn · tối đa 1080p / 60 FPS</span>
+          </div>
+          <div id="tierGroup" class="chip-row" role="group" aria-label="Cấu hình máy">
+            <button class="chip-btn active" type="button" data-tier="mid">Máy trung bình</button>
+            <button class="chip-btn" type="button" data-tier="high">Máy mạnh (4K · 120 FPS)</button>
+          </div>
         </div>
+
+        <div class="picker-group">
+          <div class="picker-head">
+            <span class="picker-label">Độ phân giải</span>
+          </div>
+          <div id="resGroup" class="chip-row" role="group" aria-label="Độ phân giải">
+            <button class="chip-btn" type="button" data-w="854" data-h="480" data-label="480p" data-tier-min="mid">480p</button>
+            <button class="chip-btn active" type="button" data-w="1404" data-h="790" data-label="790p" data-tier-min="mid">790p</button>
+            <button class="chip-btn" type="button" data-w="1920" data-h="1080" data-label="1080p" data-tier-min="mid">1080p</button>
+            <button class="chip-btn" type="button" data-w="3840" data-h="2160" data-label="4K" data-tier-min="high" disabled>4K</button>
+          </div>
+        </div>
+
+        <div class="picker-group">
+          <div class="picker-head">
+            <span class="picker-label">FPS</span>
+          </div>
+          <div id="fpsGroup" class="chip-row" role="group" aria-label="FPS">
+            <button class="chip-btn" type="button" data-fps="30" data-tier-min="mid">30</button>
+            <button class="chip-btn" type="button" data-fps="45" data-tier-min="mid">45</button>
+            <button class="chip-btn active" type="button" data-fps="60" data-tier-min="mid">60</button>
+            <button class="chip-btn" type="button" data-fps="90" data-tier-min="high" disabled>90</button>
+            <button class="chip-btn" type="button" data-fps="120" data-tier-min="high" disabled>120</button>
+          </div>
+        </div>
+
+        <button id="finishBtn" class="finish-btn" type="button" disabled>Finish</button>
       </div>
     </div>
-
-    <button id="finishBtn" class="finish-btn" type="button" disabled>Finish</button>
   </section>
 
   <!-- Màn hình xem camera -->
   <main id="camStage">
     <video id="cam" autoplay playsinline muted></video>
-    <div id="fpsHud">
-      <span id="fpsDot"></span>
-      <span id="fpsText">-- FPS</span>
-      <span id="resTag"></span>
-    </div>
+    <div id="fpsHud">--</div>
     <button id="fsBtn" type="button">Full màn hình</button>
     <div id="errWrap">
       <pre id="errText"></pre>
@@ -462,9 +429,10 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'cleancam_prefs_v1';
+    const STORAGE_KEY = 'cleancam_office_v1';
 
     const stepWelcome = document.getElementById('stepWelcome');
+    const nextStepBtn = document.getElementById('nextStepBtn');
     const stepPerm = document.getElementById('stepPerm');
     const camStage = document.getElementById('camStage');
 
@@ -479,9 +447,7 @@
     const fpsButtons = [...document.querySelectorAll('#fpsGroup .chip-btn')];
 
     const video = document.getElementById('cam');
-    const fpsText = document.getElementById('fpsText');
-    const fpsDot = document.getElementById('fpsDot');
-    const resTag = document.getElementById('resTag');
+    const fpsHud = document.getElementById('fpsHud');
     const fsBtn = document.getElementById('fsBtn');
     const errWrap = document.getElementById('errWrap');
     const errText = document.getElementById('errText');
@@ -489,6 +455,101 @@
     const params = new URLSearchParams(location.search);
 
     if (params.get('mirror') === '1') video.classList.add('mirror');
+
+    /* Âm thanh tổng hợp Web Audio API (click kiểu Minecraft + phản hồi gọn) */
+    const SFX = (() => {
+      let ctx = null;
+      let noiseBuf = null;
+
+      function ensureCtx() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (!noiseBuf) {
+          const len = Math.floor(ctx.sampleRate * 0.06);
+          noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+          }
+        }
+        return ctx;
+      }
+
+      // Tiếng click giòn kiểu nút gỗ/UI Minecraft
+      function mcClick(pitchMul = 1) {
+        const c = ensureCtx();
+        if (!c) return;
+        const t = c.currentTime;
+
+        const noise = c.createBufferSource();
+        noise.buffer = noiseBuf;
+        const bp = c.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1450 * pitchMul, t);
+        bp.Q.setValueAtTime(2.6, t);
+
+        const nGain = c.createGain();
+        nGain.gain.setValueAtTime(0.18, t);
+        nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+
+        noise.connect(bp).connect(nGain).connect(c.destination);
+        noise.start(t);
+        noise.stop(t + 0.03);
+
+        const osc = c.createOscillator();
+        const oGain = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520 * pitchMul, t);
+        osc.frequency.exponentialRampToValueAtTime(190 * pitchMul, t + 0.022);
+        oGain.gain.setValueAtTime(0.08, t);
+        oGain.gain.exponentialRampToValueAtTime(0.001, t + 0.024);
+
+        osc.connect(oGain).connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.026);
+      }
+
+      function step() {
+        mcClick(1.12);
+      }
+
+      function ok() {
+        const c = ensureCtx();
+        if (!c) return;
+        mcClick(1.25);
+        const t = c.currentTime + 0.04;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, t);
+        osc.frequency.setValueAtTime(880, t + 0.055);
+        g.gain.setValueAtTime(0.07, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        osc.connect(g).connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.17);
+      }
+
+      function err() {
+        const c = ensureCtx();
+        if (!c) return;
+        const t = c.currentTime;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(210, t);
+        osc.frequency.linearRampToValueAtTime(145, t + 0.13);
+        g.gain.setValueAtTime(0.05, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        osc.connect(g).connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.15);
+      }
+
+      return { mcClick, step, ok, err };
+    })();
 
     let selectedTier = 'mid';
     let selectedRes = { w: 1404, h: 790, label: '790p' };
@@ -526,28 +587,13 @@
       } catch (_) {}
     }
 
-    // Hiệu ứng gợn sóng nhẹ khi bấm nút
-    document.addEventListener('pointerdown', (e) => {
-      const target = e.target.closest('.perm-btn, .chip-btn, .finish-btn');
-      if (!target || target.disabled) return;
-      const rect = target.getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height);
-      const ripple = document.createElement('span');
-      ripple.className = 'ripple';
-      ripple.style.width = ripple.style.height = `${size}px`;
-      ripple.style.left = `${e.clientX - rect.left}px`;
-      ripple.style.top = `${e.clientY - rect.top}px`;
-      target.appendChild(ripple);
-      ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
-    });
-
     function switchScreen(hideEl, showEl) {
       hideEl.classList.remove('shown');
       setTimeout(() => {
         hideEl.classList.remove('active');
         showEl.classList.add('active');
         requestAnimationFrame(() => showEl.classList.add('shown'));
-      }, 180);
+      }, 150);
     }
 
     function syncChipsUI() {
@@ -584,11 +630,15 @@
       savePrefs();
     }
 
-    tierButtons.forEach(btn => btn.addEventListener('click', () => applyTierLimits(btn.dataset.tier)));
+    tierButtons.forEach(btn => btn.addEventListener('click', () => {
+      SFX.mcClick(btn.dataset.tier === 'high' ? 1.15 : 0.96);
+      applyTierLimits(btn.dataset.tier);
+    }));
 
     resButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         if (btn.disabled) return;
+        SFX.mcClick(1.04);
         selectedRes = { w: Number(btn.dataset.w), h: Number(btn.dataset.h), label: btn.dataset.label };
         syncChipsUI();
         savePrefs();
@@ -598,6 +648,7 @@
     fpsButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         if (btn.disabled) return;
+        SFX.mcClick(1.08);
         selectedFps = Number(btn.dataset.fps);
         syncChipsUI();
         savePrefs();
@@ -614,6 +665,11 @@
       permNote.classList.toggle('err', !granted && isError);
     }
 
+    function setFpsValue(fps) {
+      fpsHud.textContent = String(fps);
+      fpsHud.style.color = fps >= 45 ? '#4ade80' : (fps >= 28 ? '#facc15' : '#f87171');
+    }
+
     function stopFpsCounter() {
       fpsActive = false;
       if (fpsRafId !== null) { cancelAnimationFrame(fpsRafId); fpsRafId = null; }
@@ -621,20 +677,13 @@
         video.cancelVideoFrameCallback(fpsRvfcId);
         fpsRvfcId = null;
       }
-      fpsText.textContent = '-- FPS';
-    }
-
-    function updateResTag() {
-      if (video.videoWidth && video.videoHeight) {
-        resTag.textContent = `· ${video.videoWidth}×${video.videoHeight}`;
-      }
+      fpsHud.textContent = '--';
+      fpsHud.style.color = '#ffffff';
     }
 
     function startFpsCounter() {
       stopFpsCounter();
       fpsActive = true;
-      video.addEventListener('loadedmetadata', updateResTag, { once: true });
-      updateResTag();
 
       if (typeof video.requestVideoFrameCallback === 'function') {
         let frames = 0;
@@ -649,10 +698,7 @@
           }
           const elapsed = now - lastTime;
           if (elapsed >= 500) {
-            const fps = Math.round((frames * 1000) / elapsed);
-            fpsText.textContent = `${fps} FPS`;
-            fpsDot.style.background = fps >= 45 ? '#4ade80' : (fps >= 28 ? '#facc15' : '#f87171');
-            updateResTag();
+            setFpsValue(Math.round((frames * 1000) / elapsed));
             frames = 0;
             lastTime = now;
           }
@@ -669,9 +715,7 @@
         frames++;
         const elapsed = now - lastTime;
         if (elapsed >= 500) {
-          const fps = Math.round((frames * 1000) / elapsed);
-          fpsText.textContent = `${fps} FPS`;
-          updateResTag();
+          setFpsValue(Math.round((frames * 1000) / elapsed));
           frames = 0;
           lastTime = now;
         }
@@ -702,6 +746,7 @@
     }
 
     async function toggleFullscreen() {
+      SFX.mcClick(1.02);
       showAndScheduleFade();
       const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
       try {
@@ -731,13 +776,13 @@
       starting = true;
       errWrap.style.display = 'none';
       stopStream();
-      await sleep(180);
+      await sleep(160);
 
       const attempts = [
         {
           audio: false,
           video: {
-            facingMode: { ideal: 'user' },
+            facingMode: { ideal: 'environment' },
             width: { ideal: selectedRes.w },
             height: { ideal: selectedRes.h },
             frameRate: { ideal: selectedFps }
@@ -746,13 +791,13 @@
         {
           audio: false,
           video: {
-            facingMode: { ideal: 'user' },
+            facingMode: { ideal: 'environment' },
             width: { ideal: 1280 },
             height: { ideal: 720 },
             frameRate: { ideal: 60 }
           }
         },
-        { audio: false, video: { facingMode: { ideal: 'user' } } },
+        { audio: false, video: { facingMode: { ideal: 'environment' } } },
         { audio: false, video: true }
       ];
 
@@ -771,11 +816,12 @@
           return true;
         } catch (err) {
           lastErr = err;
-          await sleep(160);
+          await sleep(140);
         }
       }
 
       starting = false;
+      SFX.err();
       if (attachToVideo) {
         errWrap.style.display = 'block';
         errText.textContent = 'Không mở được camera:\n' + (lastErr?.name || '') + (lastErr?.message ? ': ' + lastErr.message : '');
@@ -785,34 +831,46 @@
       return false;
     }
 
-    stepWelcome.addEventListener('click', async () => {
+    async function goToPermStep() {
+      SFX.step();
       switchScreen(stepWelcome, stepPerm);
       if (navigator.permissions?.query) {
         try {
           const st = await navigator.permissions.query({ name: 'camera' });
           if (st.state === 'granted') {
-            setPermissionUI(true, 'Đã có quyền camera trước. Chọn cấu hình máy rồi bấm Finish.');
+            setPermissionUI(true, 'Đã có quyền camera sau. Chọn cấu hình máy rồi bấm Finish.');
           }
         } catch (_) {}
       }
+    }
+
+    stepWelcome.addEventListener('click', goToPermStep);
+    nextStepBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goToPermStep();
     });
 
     reqCamBtn.addEventListener('click', async () => {
+      SFX.mcClick(1.0);
       permNote.classList.remove('err', 'ok');
-      permNote.textContent = 'Đang xin quyền truy cập camera trước...';
+      permNote.textContent = 'Đang xin quyền truy cập camera sau...';
       const ok = await openCameraStream(false, true);
-      if (ok) setPermissionUI(true, 'Đã cấp quyền camera trước. Bấm Finish để vào xem.');
+      if (ok) {
+        SFX.ok();
+        setPermissionUI(true, 'Đã cấp quyền camera sau. Bấm Finish để vào xem.');
+      }
     });
 
     finishBtn.addEventListener('click', async () => {
       if (!hasPermission) return;
+      SFX.ok();
       enteredViewer = true;
       stepPerm.classList.remove('shown');
       setTimeout(() => {
         stepPerm.classList.remove('active');
         camStage.classList.add('active');
         requestAnimationFrame(() => camStage.classList.add('shown'));
-      }, 180);
+      }, 150);
       await openCameraStream(true, false);
     });
 
@@ -830,7 +888,10 @@
     document.addEventListener('fullscreenchange', syncFsLabel);
     document.addEventListener('webkitfullscreenchange', syncFsLabel);
 
-    retryBtn.addEventListener('click', () => openCameraStream(true, true));
+    retryBtn.addEventListener('click', () => {
+      SFX.mcClick(1.0);
+      openCameraStream(true, true);
+    });
     window.addEventListener('pagehide', stopStream);
     document.addEventListener('visibilitychange', () => {
       if (!enteredViewer) return;
