@@ -10,7 +10,6 @@
       --bg: #070a0c;
       --surface: #0d1215;
       --surface-2: #121a1e;
-      --surface-3: #182328;
       --ink: #eaf6ef;
       --muted: #869c93;
       --line: rgba(57, 255, 136, 0.16);
@@ -18,7 +17,6 @@
       --neon-soft: rgba(57, 255, 136, 0.14);
       --neon-glow: rgba(57, 255, 136, 0.35);
       --teal: #22d3ee;
-      --moss: #0f5132;
       --warn: #fbbf24;
       --err: #fb7185;
       --ease: cubic-bezier(0.2, 0.85, 0.25, 1);
@@ -42,7 +40,7 @@
       display: none;
       background: #000;
       opacity: 0;
-      transition: opacity 0.24s var(--ease);
+      transition: opacity 0.2s var(--ease);
     }
     #camStage.active { display: block; }
     #camStage.shown { opacity: 1; }
@@ -73,25 +71,48 @@
       transition: color 0.16s ease;
     }
 
-    #fsBtn {
+    /* Cụm nút góc dưới phải: cây bút tròn + Full màn hình */
+    #dockControls {
       position: fixed;
       right: max(18px, env(safe-area-inset-right));
       bottom: max(22px, env(safe-area-inset-bottom));
       z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 1;
+      transition: opacity 0.9s var(--ease);
+    }
+    #dockControls.faded { opacity: 0.08; }
+    #dockControls.faded:active, #dockControls:focus-within { opacity: 1; transition: none; }
+
+    #editBtn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: rgba(10, 22, 28, 0.88);
+      color: var(--teal);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.12s var(--ease), background 0.14s var(--ease);
+    }
+    #editBtn:active { transform: scale(0.94); background: rgba(34, 211, 238, 0.2); }
+
+    #fsBtn {
       padding: 11px 17px;
       border-radius: 999px;
       border: 1px solid rgba(57, 255, 136, 0.45);
-      background: rgba(11, 28, 20, 0.86);
+      background: rgba(11, 28, 20, 0.88);
       color: var(--neon);
       font: 700 13.5px/1 "Segoe UI", system-ui, sans-serif;
-      opacity: 1;
-      transition: opacity 0.9s var(--ease), transform 0.12s var(--ease);
       cursor: pointer;
+      transition: transform 0.12s var(--ease);
     }
-    #fsBtn.faded { opacity: 0.08; }
-    #fsBtn.faded:active, #fsBtn:active { opacity: 1; transform: scale(0.96); transition: none; }
+    #fsBtn:active { transform: scale(0.96); }
 
-    /* Onboarding nền tối + phối xanh neon / ngọc lam */
+    /* Onboarding dark mode + xanh neon / ngọc lam */
     .screen {
       position: fixed;
       inset: 0;
@@ -107,7 +128,7 @@
       overflow-y: auto;
       opacity: 0;
       transform: translateY(8px);
-      transition: opacity 0.2s var(--ease), transform 0.24s var(--ease);
+      transition: opacity 0.18s var(--ease), transform 0.22s var(--ease);
     }
     .screen.active { display: flex; }
     .screen.shown { opacity: 1; transform: translateY(0); }
@@ -132,10 +153,10 @@
     .accent-bar i:nth-child(3) { background: #16a34a; display: block; }
 
     .panel-body {
-      padding: 20px 18px 22px;
+      padding: 19px 17px 21px;
       display: flex;
       flex-direction: column;
-      gap: 15px;
+      gap: 13px;
     }
 
     .top-row {
@@ -162,21 +183,9 @@
       letter-spacing: 0.4px;
       border: 1px solid transparent;
     }
-    .pill.h {
-      background: rgba(57, 255, 136, 0.14);
-      color: var(--neon);
-      border-color: rgba(57, 255, 136, 0.35);
-    }
-    .pill.m {
-      background: rgba(34, 211, 238, 0.12);
-      color: var(--teal);
-      border-color: rgba(34, 211, 238, 0.32);
-    }
-    .pill.n22 {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--ink);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
+    .pill.h { background: rgba(57, 255, 136, 0.14); color: var(--neon); border-color: rgba(57, 255, 136, 0.35); }
+    .pill.m { background: rgba(34, 211, 238, 0.12); color: var(--teal); border-color: rgba(34, 211, 238, 0.32); }
+    .pill.n22 { background: rgba(255, 255, 255, 0.06); color: var(--ink); border-color: rgba(255, 255, 255, 0.16); }
 
     .step-tag {
       font-size: 12px;
@@ -213,9 +222,13 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.14s var(--ease), transform 0.1s var(--ease);
     }
-    .welcome-cta:active { transform: scale(0.99); background: var(--neon-soft); }
+
+    .perm-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
     .perm-btn {
       width: 100%;
@@ -223,26 +236,25 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 16px;
+      padding: 12px 15px;
       border-radius: 11px;
       border: 1px solid rgba(34, 211, 238, 0.26);
       background: var(--surface-2);
       color: var(--ink);
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
-      transition: background 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.1s var(--ease);
+      transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
     }
-    .perm-btn:active { transform: scale(0.99); }
     .perm-btn.granted {
       background: rgba(57, 255, 136, 0.1);
       border-color: rgba(57, 255, 136, 0.55);
     }
 
     .status-icon {
-      flex: 0 0 28px;
-      height: 28px;
+      flex: 0 0 27px;
+      height: 27px;
       border-radius: 7px;
       display: grid;
       place-items: center;
@@ -261,7 +273,7 @@
     .perm-note {
       font-size: 12.5px;
       color: var(--muted);
-      margin-top: -7px;
+      line-height: 1.4;
     }
     .perm-note.ok { color: var(--neon); }
     .perm-note.err { color: var(--err); }
@@ -269,7 +281,7 @@
     .picker-group {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
     .picker-head {
       display: flex;
@@ -290,7 +302,7 @@
     .chip-row.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
     .chip-btn {
-      padding: 10px 8px;
+      padding: 9px 7px;
       border-radius: 9px;
       border: 1px solid rgba(255, 255, 255, 0.1);
       background: var(--surface-2);
@@ -299,7 +311,6 @@
       font-weight: 600;
       line-height: 1.2;
       cursor: pointer;
-      transition: background 0.14s var(--ease), border-color 0.14s var(--ease), color 0.14s var(--ease);
     }
     .chip-btn.active {
       background: var(--neon-soft);
@@ -313,10 +324,7 @@
       color: var(--teal);
       box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.25);
     }
-    .chip-btn:disabled {
-      opacity: 0.28;
-      cursor: not-allowed;
-    }
+    .chip-btn:disabled { opacity: 0.28; cursor: not-allowed; }
 
     .finish-btn {
       width: 100%;
@@ -327,17 +335,10 @@
       color: #051109;
       font-size: 15px;
       font-weight: 800;
-      letter-spacing: 0.2px;
       cursor: pointer;
       box-shadow: 0 10px 24px -10px var(--neon-glow);
-      transition: opacity 0.16s var(--ease), transform 0.1s var(--ease);
     }
-    .finish-btn:disabled {
-      opacity: 0.3;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-    .finish-btn:not(:disabled):active { transform: scale(0.99); }
+    .finish-btn:disabled { opacity: 0.3; box-shadow: none; cursor: not-allowed; }
 
     #errWrap {
       position: fixed;
@@ -373,7 +374,7 @@
           <span class="step-tag">Bước 1 / 2</span>
         </div>
         <h1 class="welcome-title">Đây là trang web truy cập camera sau của điện thoại</h1>
-        <p class="welcome-sub">Xem trước camera sau gọn nhẹ, chọn cấu hình an toàn theo máy và hiển thị FPS trực tiếp.</p>
+        <p class="welcome-sub">Xem trước camera sau gọn nhẹ, cấp quyền camera & mic, chọn cấu hình an toàn theo máy.</p>
         <button id="nextStepBtn" class="welcome-cta" type="button">
           <span>Click vào màn hình để tới bước tiếp theo</span>
           <span aria-hidden="true">→</span>
@@ -383,7 +384,7 @@
   </section>
 
   <!-- Bước 2 -->
-  <section id="stepPerm" class="screen" aria-label="Cấp quyền camera">
+  <section id="stepPerm" class="screen" aria-label="Cấp quyền camera & mic">
     <div class="panel">
       <div class="accent-bar"><i></i><i></i><i></i></div>
       <div class="panel-body">
@@ -396,10 +397,18 @@
           <span class="step-tag">Bước 2 / 2</span>
         </div>
 
-        <button id="reqCamBtn" class="perm-btn" type="button">
-          <span>Bấm vào đây để yêu cầu truy cập camera sau</span>
-          <span id="permIcon" class="status-icon" aria-hidden="true">✕</span>
-        </button>
+        <div class="perm-stack">
+          <button id="reqCamBtn" class="perm-btn" type="button">
+            <span>Yêu cầu truy cập camera sau</span>
+            <span id="camIcon" class="status-icon" aria-hidden="true">✕</span>
+          </button>
+
+          <button id="reqMicBtn" class="perm-btn" type="button">
+            <span>Yêu cầu truy cập mic (tuỳ chọn)</span>
+            <span id="micIcon" class="status-icon" aria-hidden="true">✕</span>
+          </button>
+        </div>
+
         <div id="permNote" class="perm-note">Trạng thái: Chưa cấp quyền camera sau.</div>
 
         <div class="picker-group">
@@ -419,7 +428,7 @@
           </div>
           <div id="resGroup" class="chip-row cols-4" role="group" aria-label="Độ phân giải">
             <button class="chip-btn" type="button" data-w="854" data-h="480" data-label="480p" data-tier-min="mid">480p</button>
-            <button class="chip-btn active" type="button" data-w="1404" data-h="790" data-label="790p" data-tier-min="mid">790p</button>
+            <button class="chip-btn active" type="button" data-w="1280" data-h="720" data-label="720p" data-tier-min="mid">720p</button>
             <button class="chip-btn" type="button" data-w="1920" data-h="1080" data-label="1080p" data-tier-min="mid">1080p</button>
             <button class="chip-btn" type="button" data-w="3840" data-h="2160" data-label="4K" data-tier-min="high" disabled>4K</button>
           </div>
@@ -447,7 +456,17 @@
   <main id="camStage">
     <video id="cam" autoplay playsinline muted></video>
     <div id="fpsHud">--</div>
-    <button id="fsBtn" type="button">Full màn hình</button>
+
+    <div id="dockControls">
+      <button id="editBtn" type="button" title="Chỉnh lại cấu hình" aria-label="Chỉnh lại cấu hình">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+      </button>
+      <button id="fsBtn" type="button">Full màn hình</button>
+    </div>
+
     <div id="errWrap">
       <pre id="errText"></pre>
       <button id="retryBtn" type="button">Mở lại camera</button>
@@ -455,7 +474,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'cleancam_neon_v1';
+    const STORAGE_KEY = 'cleancam_neon_v2';
 
     const stepWelcome = document.getElementById('stepWelcome');
     const nextStepBtn = document.getElementById('nextStepBtn');
@@ -463,7 +482,9 @@
     const camStage = document.getElementById('camStage');
 
     const reqCamBtn = document.getElementById('reqCamBtn');
-    const permIcon = document.getElementById('permIcon');
+    const reqMicBtn = document.getElementById('reqMicBtn');
+    const camIcon = document.getElementById('camIcon');
+    const micIcon = document.getElementById('micIcon');
     const permNote = document.getElementById('permNote');
     const finishBtn = document.getElementById('finishBtn');
     const tierNote = document.getElementById('tierNote');
@@ -474,6 +495,8 @@
 
     const video = document.getElementById('cam');
     const fpsHud = document.getElementById('fpsHud');
+    const dockControls = document.getElementById('dockControls');
+    const editBtn = document.getElementById('editBtn');
     const fsBtn = document.getElementById('fsBtn');
     const errWrap = document.getElementById('errWrap');
     const errText = document.getElementById('errText');
@@ -482,11 +505,9 @@
 
     if (params.get('mirror') === '1') video.classList.add('mirror');
 
-    /* Âm thanh tổng hợp Web Audio API (click kiểu Minecraft) */
+    /* Âm thanh click kiểu Minecraft */
     const SFX = (() => {
-      let ctx = null;
-      let noiseBuf = null;
-
+      let ctx = null, noiseBuf = null;
       function ensureCtx() {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return null;
@@ -496,32 +517,25 @@
           const len = Math.floor(ctx.sampleRate * 0.05);
           noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
           const data = noiseBuf.getChannelData(0);
-          for (let i = 0; i < len; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.24));
-          }
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.24));
         }
         return ctx;
       }
-
       function mcClick(pitchMul = 1) {
         const c = ensureCtx();
         if (!c) return;
         const t = c.currentTime;
-
         const noise = c.createBufferSource();
         noise.buffer = noiseBuf;
         const bp = c.createBiquadFilter();
         bp.type = 'bandpass';
         bp.frequency.setValueAtTime(1480 * pitchMul, t);
         bp.Q.setValueAtTime(2.6, t);
-
         const nGain = c.createGain();
         nGain.gain.setValueAtTime(0.18, t);
         nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
-
         noise.connect(bp).connect(nGain).connect(c.destination);
-        noise.start(t);
-        noise.stop(t + 0.03);
+        noise.start(t); noise.stop(t + 0.03);
 
         const osc = c.createOscillator();
         const oGain = c.createGain();
@@ -530,14 +544,10 @@
         osc.frequency.exponentialRampToValueAtTime(190 * pitchMul, t + 0.022);
         oGain.gain.setValueAtTime(0.08, t);
         oGain.gain.exponentialRampToValueAtTime(0.001, t + 0.024);
-
         osc.connect(oGain).connect(c.destination);
-        osc.start(t);
-        osc.stop(t + 0.026);
+        osc.start(t); osc.stop(t + 0.026);
       }
-
       function step() { mcClick(1.12); }
-
       function ok() {
         const c = ensureCtx();
         if (!c) return;
@@ -551,10 +561,8 @@
         g.gain.setValueAtTime(0.07, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
         osc.connect(g).connect(c.destination);
-        osc.start(t);
-        osc.stop(t + 0.16);
+        osc.start(t); osc.stop(t + 0.16);
       }
-
       function err() {
         const c = ensureCtx();
         if (!c) return;
@@ -567,21 +575,20 @@
         g.gain.setValueAtTime(0.05, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
         osc.connect(g).connect(c.destination);
-        osc.start(t);
-        osc.stop(t + 0.15);
+        osc.start(t); osc.stop(t + 0.15);
       }
-
       return { mcClick, step, ok, err };
     })();
 
     let selectedTier = 'mid';
-    let selectedRes = { w: 1404, h: 790, label: '790p' };
+    let selectedRes = { w: 1280, h: 720, label: '720p' };
     let selectedFps = 60;
 
-    let currentStream = null;
+    let hasCamPerm = false;
+    let hasMicPerm = false;
+    let activeStream = null;
     let currentKey = '';
     let starting = false;
-    let hasPermission = false;
     let enteredViewer = false;
     let fadeTimer = null;
     let fpsRafId = null;
@@ -595,7 +602,8 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           tier: selectedTier,
           res: selectedRes,
-          fps: selectedFps
+          fps: selectedFps,
+          mic: hasMicPerm
         }));
       } catch (_) {}
     }
@@ -607,6 +615,7 @@
         if (raw.tier === 'high' || raw.tier === 'mid') selectedTier = raw.tier;
         if (raw.res?.w && raw.res?.h && raw.res?.label) selectedRes = raw.res;
         if ([30, 45, 60, 90, 120].includes(Number(raw.fps))) selectedFps = Number(raw.fps);
+        if (typeof raw.mic === 'boolean') hasMicPerm = raw.mic;
       } catch (_) {}
     }
 
@@ -616,7 +625,21 @@
         hideEl.classList.remove('active');
         showEl.classList.add('active');
         requestAnimationFrame(() => showEl.classList.add('shown'));
-      }, 110);
+      }, 95);
+    }
+
+    function syncPermUI() {
+      reqCamBtn.classList.toggle('granted', hasCamPerm);
+      camIcon.textContent = hasCamPerm ? '✓' : '✕';
+      reqMicBtn.classList.toggle('granted', hasMicPerm);
+      micIcon.textContent = hasMicPerm ? '✓' : '✕';
+      finishBtn.disabled = !hasCamPerm;
+    }
+
+    function setNote(text, type = '') {
+      permNote.textContent = text;
+      permNote.classList.remove('ok', 'err');
+      if (type) permNote.classList.add(type);
     }
 
     function syncChipsUI() {
@@ -627,11 +650,8 @@
     function applyTierLimits(tier) {
       selectedTier = tier;
       const isHigh = tier === 'high';
-
       tierButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.tier === tier));
-      tierNote.textContent = isHigh
-        ? 'Mở khóa 4K & 90/120 FPS (tự lùi nếu lỗi)'
-        : 'An toàn · tối đa 1080p / 60 FPS';
+      tierNote.textContent = isHigh ? 'Mở khóa 4K & 90/120 FPS' : 'An toàn · tối đa 1080p / 60 FPS';
 
       resButtons.forEach(btn => {
         const disabled = !isHigh && btn.dataset.tierMin === 'high';
@@ -658,35 +678,19 @@
       applyTierLimits(btn.dataset.tier);
     }));
 
-    resButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (btn.disabled) return;
-        SFX.mcClick(1.04);
-        selectedRes = { w: Number(btn.dataset.w), h: Number(btn.dataset.h), label: btn.dataset.label };
-        syncChipsUI();
-        savePrefs();
-      });
-    });
+    resButtons.forEach(btn => btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      SFX.mcClick(1.04);
+      selectedRes = { w: Number(btn.dataset.w), h: Number(btn.dataset.h), label: btn.dataset.label };
+      syncChipsUI(); savePrefs();
+    }));
 
-    fpsButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (btn.disabled) return;
-        SFX.mcClick(1.08);
-        selectedFps = Number(btn.dataset.fps);
-        syncChipsUI();
-        savePrefs();
-      });
-    });
-
-    function setPermissionUI(granted, message, isError = false) {
-      hasPermission = granted;
-      reqCamBtn.classList.toggle('granted', granted);
-      permIcon.textContent = granted ? '✓' : '✕';
-      finishBtn.disabled = !granted;
-      permNote.textContent = message;
-      permNote.classList.toggle('ok', granted);
-      permNote.classList.toggle('err', !granted && isError);
-    }
+    fpsButtons.forEach(btn => btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      SFX.mcClick(1.08);
+      selectedFps = Number(btn.dataset.fps);
+      syncChipsUI(); savePrefs();
+    }));
 
     function setFpsValue(fps) {
       fpsHud.textContent = String(fps);
@@ -707,40 +711,29 @@
     function startFpsCounter() {
       stopFpsCounter();
       fpsActive = true;
-
       if (typeof video.requestVideoFrameCallback === 'function') {
-        let frames = 0;
-        let lastTime = performance.now();
-        let lastMediaTime = null;
-
+        let frames = 0, lastTime = performance.now(), lastMediaTime = null;
         const onFrame = (now, metadata) => {
           if (!fpsActive) return;
-          if (metadata?.mediaTime !== lastMediaTime) {
-            frames++;
-            lastMediaTime = metadata?.mediaTime;
-          }
+          if (metadata?.mediaTime !== lastMediaTime) { frames++; lastMediaTime = metadata?.mediaTime; }
           const elapsed = now - lastTime;
-          if (elapsed >= 500) {
+          if (elapsed >= 450) {
             setFpsValue(Math.round((frames * 1000) / elapsed));
-            frames = 0;
-            lastTime = now;
+            frames = 0; lastTime = now;
           }
           fpsRvfcId = video.requestVideoFrameCallback(onFrame);
         };
         fpsRvfcId = video.requestVideoFrameCallback(onFrame);
         return;
       }
-
-      let frames = 0;
-      let lastTime = performance.now();
+      let frames = 0, lastTime = performance.now();
       const loop = (now) => {
         if (!fpsActive) return;
         frames++;
         const elapsed = now - lastTime;
-        if (elapsed >= 500) {
+        if (elapsed >= 450) {
           setFpsValue(Math.round((frames * 1000) / elapsed));
-          frames = 0;
-          lastTime = now;
+          frames = 0; lastTime = now;
         }
         fpsRafId = requestAnimationFrame(loop);
       };
@@ -749,18 +742,18 @@
 
     function stopStream() {
       stopFpsCounter();
-      if (currentStream) {
-        currentStream.getTracks().forEach(t => t.stop());
-        currentStream = null;
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => t.stop());
+        activeStream = null;
       }
       currentKey = '';
       video.srcObject = null;
     }
 
     function showAndScheduleFade() {
-      fsBtn.classList.remove('faded');
+      dockControls.classList.remove('faded');
       clearTimeout(fadeTimer);
-      fadeTimer = setTimeout(() => fsBtn.classList.add('faded'), 2500);
+      fadeTimer = setTimeout(() => dockControls.classList.add('faded'), 2500);
     }
 
     function syncFsLabel() {
@@ -786,45 +779,79 @@
       syncFsLabel();
     }
 
-    async function openCameraStream(attachToVideo, force = false) {
-      const desiredKey = `${selectedRes.w}x${selectedRes.h}@${selectedFps}`;
-      const track = currentStream?.getVideoTracks?.()[0];
+    async function requestCameraPermissionOnly() {
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }
+        });
+        s.getTracks().forEach(t => t.stop());
+        hasCamPerm = true;
+        syncPermUI();
+        SFX.ok();
+        setNote('Đã cấp quyền camera sau.', 'ok');
+      } catch (err) {
+        hasCamPerm = false;
+        syncPermUI();
+        SFX.err();
+        setNote('Chưa cấp quyền camera sau: ' + (err?.name || 'Denied'), 'err');
+      }
+    }
 
-      if (!force && attachToVideo && currentStream && track?.readyState === 'live') {
-        if (currentKey !== desiredKey && typeof track.applyConstraints === 'function') {
-          try {
-            await track.applyConstraints({
-              width: { ideal: selectedRes.w },
-              height: { ideal: selectedRes.h },
-              frameRate: { ideal: selectedFps }
-            });
-            currentKey = desiredKey;
-          } catch (_) {}
-        }
-        video.srcObject = currentStream;
+    async function requestMicPermissionOnly() {
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+          video: false
+        });
+        s.getTracks().forEach(t => t.stop());
+        hasMicPerm = true;
+        savePrefs();
+        syncPermUI();
+        SFX.ok();
+        setNote('Đã cấp quyền mic.', 'ok');
+      } catch (err) {
+        hasMicPerm = false;
+        savePrefs();
+        syncPermUI();
+        SFX.err();
+        setNote('Chưa cấp quyền mic: ' + (err?.name || 'Denied'), 'err');
+      }
+    }
+
+    async function openViewerStream(force = false) {
+      const desiredKey = `${selectedRes.w}x${selectedRes.h}@${selectedFps}|mic=${hasMicPerm ? 1 : 0}`;
+      const track = activeStream?.getVideoTracks?.()[0];
+
+      if (!force && activeStream && track?.readyState === 'live' && currentKey === desiredKey) {
+        video.srcObject = activeStream;
         startFpsCounter();
         showAndScheduleFade();
-        return true;
+        return;
       }
 
-      if (starting) return false;
+      if (starting) return;
       starting = true;
       errWrap.style.display = 'none';
       stopStream();
-      await sleep(120);
+      await sleep(100);
+
+      const audioCfg = hasMicPerm
+        ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+        : false;
 
       const attempts = [
         {
-          audio: false,
+          audio: audioCfg,
           video: {
             facingMode: { ideal: 'environment' },
             width: { ideal: selectedRes.w },
             height: { ideal: selectedRes.h },
-            frameRate: { ideal: selectedFps }
+            frameRate: { ideal: selectedFps, min: Math.min(30, selectedFps) }
           }
         },
         {
-          audio: false,
+          audio: audioCfg,
           video: {
             facingMode: { ideal: 'environment' },
             width: { ideal: 1280 },
@@ -840,30 +867,28 @@
       for (const constraints of attempts) {
         try {
           const stream = await navigator.mediaDevices.getUserMedia(constraints);
-          currentStream = stream;
+          activeStream = stream;
           currentKey = desiredKey;
-          if (attachToVideo) {
-            video.srcObject = stream;
-            startFpsCounter();
-            showAndScheduleFade();
+          video.srcObject = stream;
+          // Nới frameRate nếu ISP đang kẹp thấp
+          const vt = stream.getVideoTracks()[0];
+          if (vt && typeof vt.applyConstraints === 'function') {
+            vt.applyConstraints({ frameRate: { ideal: selectedFps } }).catch(() => {});
           }
+          startFpsCounter();
+          showAndScheduleFade();
           starting = false;
-          return true;
+          return;
         } catch (err) {
           lastErr = err;
-          await sleep(120);
+          await sleep(110);
         }
       }
 
       starting = false;
       SFX.err();
-      if (attachToVideo) {
-        errWrap.style.display = 'block';
-        errText.textContent = 'Không mở được camera:\n' + (lastErr?.name || '') + (lastErr?.message ? ': ' + lastErr.message : '');
-      } else {
-        setPermissionUI(false, 'Chưa cấp quyền hoặc lỗi thiết bị: ' + (lastErr?.name || 'Permission denied'), true);
-      }
-      return false;
+      errWrap.style.display = 'block';
+      errText.textContent = 'Không mở được camera:\n' + (lastErr?.name || '') + (lastErr?.message ? ': ' + lastErr.message : '');
     }
 
     async function goToPermStep() {
@@ -871,51 +896,44 @@
       switchScreen(stepWelcome, stepPerm);
       if (navigator.permissions?.query) {
         try {
-          const st = await navigator.permissions.query({ name: 'camera' });
-          if (st.state === 'granted') {
-            setPermissionUI(true, 'Đã có quyền camera sau. Chọn cấu hình máy rồi bấm Finish.');
-          }
+          const c = await navigator.permissions.query({ name: 'camera' });
+          if (c.state === 'granted') hasCamPerm = true;
         } catch (_) {}
+        try {
+          const m = await navigator.permissions.query({ name: 'microphone' });
+          if (m.state === 'granted') hasMicPerm = true;
+        } catch (_) {}
+        syncPermUI();
+        if (hasCamPerm) setNote('Đã có quyền camera sau. Bấm Finish để vào xem.', 'ok');
       }
     }
 
     stepWelcome.addEventListener('click', goToPermStep);
-    nextStepBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      goToPermStep();
-    });
+    nextStepBtn.addEventListener('click', (e) => { e.stopPropagation(); goToPermStep(); });
 
-    reqCamBtn.addEventListener('click', async () => {
-      SFX.mcClick(1.0);
-      permNote.classList.remove('err', 'ok');
-      permNote.textContent = 'Đang xin quyền truy cập camera sau...';
-      const ok = await openCameraStream(false, true);
-      if (ok) {
-        SFX.ok();
-        setPermissionUI(true, 'Đã cấp quyền camera sau. Bấm Finish để vào xem.');
-      }
-    });
+    reqCamBtn.addEventListener('click', () => { SFX.mcClick(1.0); requestCameraPermissionOnly(); });
+    reqMicBtn.addEventListener('click', () => { SFX.mcClick(1.06); requestMicPermissionOnly(); });
 
     finishBtn.addEventListener('click', async () => {
-      if (!hasPermission) return;
+      if (!hasCamPerm) return;
       SFX.ok();
       enteredViewer = true;
-      stepPerm.classList.remove('shown');
-      setTimeout(() => {
-        stepPerm.classList.remove('active');
-        camStage.classList.add('active');
-        requestAnimationFrame(() => camStage.classList.add('shown'));
-      }, 110);
-      await openCameraStream(true, false);
+      switchScreen(stepPerm, camStage);
+      await openViewerStream(false);
     });
 
-    fsBtn.addEventListener('click', (e) => {
+    editBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      toggleFullscreen();
+      SFX.step();
+      enteredViewer = false;
+      stopStream();
+      switchScreen(camStage, stepPerm);
     });
+
+    fsBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); });
 
     document.addEventListener('pointerdown', (e) => {
-      if (enteredViewer && e.target !== fsBtn && !errWrap.contains(e.target)) {
+      if (enteredViewer && !dockControls.contains(e.target) && !errWrap.contains(e.target)) {
         showAndScheduleFade();
       }
     });
@@ -923,18 +941,16 @@
     document.addEventListener('fullscreenchange', syncFsLabel);
     document.addEventListener('webkitfullscreenchange', syncFsLabel);
 
-    retryBtn.addEventListener('click', () => {
-      SFX.mcClick(1.0);
-      openCameraStream(true, true);
-    });
+    retryBtn.addEventListener('click', () => { SFX.mcClick(1.0); openViewerStream(true); });
     window.addEventListener('pagehide', stopStream);
     document.addEventListener('visibilitychange', () => {
       if (!enteredViewer) return;
       if (document.hidden) stopStream();
-      else openCameraStream(true, true);
+      else openViewerStream(true);
     });
 
     loadPrefs();
+    syncPermUI();
     applyTierLimits(selectedTier);
   </script>
 </body>
