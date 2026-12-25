@@ -3,23 +3,25 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#f4f6f9" />
+  <meta name="theme-color" content="#070a0c" />
   <title>Clean Cam</title>
   <style>
     :root {
-      --bg: #f3f5f8;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --ink: #1b1f24;
-      --muted: #5b6472;
-      --line: rgba(27, 31, 36, 0.12);
-      --word: #185abd;
-      --excel: #107c41;
-      --ppt: #c43e1c;
-      --ok: #107c41;
-      --warn: #b45309;
-      --err: #c43e1c;
-      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --bg: #070a0c;
+      --surface: #0d1215;
+      --surface-2: #121a1e;
+      --surface-3: #182328;
+      --ink: #eaf6ef;
+      --muted: #869c93;
+      --line: rgba(57, 255, 136, 0.16);
+      --neon: #39ff88;
+      --neon-soft: rgba(57, 255, 136, 0.14);
+      --neon-glow: rgba(57, 255, 136, 0.35);
+      --teal: #22d3ee;
+      --moss: #0f5132;
+      --warn: #fbbf24;
+      --err: #fb7185;
+      --ease: cubic-bezier(0.2, 0.85, 0.25, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -40,7 +42,7 @@
       display: none;
       background: #000;
       opacity: 0;
-      transition: opacity 0.3s var(--ease);
+      transition: opacity 0.24s var(--ease);
     }
     #camStage.active { display: block; }
     #camStage.shown { opacity: 1; }
@@ -51,8 +53,9 @@
       object-fit: cover;
       display: block;
       background: #000;
+      transform: translateZ(0);
     }
-    .mirror { transform: scaleX(-1); }
+    .mirror { transform: translateZ(0) scaleX(-1); }
 
     #fpsHud {
       position: fixed;
@@ -61,13 +64,13 @@
       z-index: 20;
       padding: 4px 8px;
       border-radius: 6px;
-      background: rgba(16, 19, 24, 0.62);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(7, 10, 12, 0.68);
+      border: 1px solid rgba(57, 255, 136, 0.28);
       color: #ffffff;
       font: 700 13px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace;
       pointer-events: none;
       opacity: 1;
-      transition: color 0.18s ease;
+      transition: color 0.16s ease;
     }
 
     #fsBtn {
@@ -77,18 +80,18 @@
       z-index: 20;
       padding: 11px 17px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(24, 90, 189, 0.85);
-      color: #fff;
-      font: 600 14px/1 "Segoe UI", system-ui, sans-serif;
+      border: 1px solid rgba(57, 255, 136, 0.45);
+      background: rgba(11, 28, 20, 0.86);
+      color: var(--neon);
+      font: 700 13.5px/1 "Segoe UI", system-ui, sans-serif;
       opacity: 1;
-      transition: opacity 0.9s var(--ease), transform 0.14s var(--ease);
+      transition: opacity 0.9s var(--ease), transform 0.12s var(--ease);
       cursor: pointer;
     }
     #fsBtn.faded { opacity: 0.08; }
     #fsBtn.faded:active, #fsBtn:active { opacity: 1; transform: scale(0.96); transition: none; }
 
-    /* Lớp onboarding phong cách Office Fluent */
+    /* Onboarding nền tối + phối xanh neon / ngọc lam */
     .screen {
       position: fixed;
       inset: 0;
@@ -96,43 +99,43 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
       background:
-        linear-gradient(180deg, rgba(24, 90, 189, 0.06) 0%, rgba(16, 124, 65, 0.04) 52%, rgba(196, 62, 28, 0.05) 100%),
+        radial-gradient(540px 260px at 18% 8%, rgba(57, 255, 136, 0.11), transparent 65%),
+        radial-gradient(460px 240px at 88% 92%, rgba(34, 211, 238, 0.08), transparent 65%),
         var(--bg);
       overflow-y: auto;
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.28s var(--ease), transform 0.32s var(--ease);
+      transform: translateY(8px);
+      transition: opacity 0.2s var(--ease), transform 0.24s var(--ease);
     }
     .screen.active { display: flex; }
     .screen.shown { opacity: 1; transform: translateY(0); }
 
-    .office-card {
+    .panel {
       width: 100%;
       max-width: 560px;
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 16px;
-      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(34, 211, 238, 0.06);
       overflow: hidden;
     }
 
-    /* Thanh 3 màu Word / Excel / PowerPoint */
-    .suite-bar {
+    .accent-bar {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      height: 4px;
+      grid-template-columns: 1.2fr 1fr 0.8fr;
+      height: 3px;
     }
-    .suite-bar i:nth-child(1) { background: var(--word); display: block; }
-    .suite-bar i:nth-child(2) { background: var(--excel); display: block; }
-    .suite-bar i:nth-child(3) { background: var(--ppt); display: block; }
+    .accent-bar i:nth-child(1) { background: var(--neon); display: block; }
+    .accent-bar i:nth-child(2) { background: var(--teal); display: block; }
+    .accent-bar i:nth-child(3) { background: #16a34a; display: block; }
 
-    .card-body {
-      padding: 22px 20px 24px;
+    .panel-body {
+      padding: 20px 18px 22px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
     }
 
     .top-row {
@@ -142,24 +145,38 @@
       gap: 10px;
     }
 
-    .suite-pills {
+    .code-pills {
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
     .pill {
-      width: 22px;
-      height: 22px;
-      border-radius: 5px;
+      min-width: 26px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 6px;
       display: grid;
       place-items: center;
-      color: #fff;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      border: 1px solid transparent;
     }
-    .pill.w { background: var(--word); }
-    .pill.e { background: var(--excel); }
-    .pill.p { background: var(--ppt); }
+    .pill.h {
+      background: rgba(57, 255, 136, 0.14);
+      color: var(--neon);
+      border-color: rgba(57, 255, 136, 0.35);
+    }
+    .pill.m {
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--teal);
+      border-color: rgba(34, 211, 238, 0.32);
+    }
+    .pill.n22 {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
 
     .step-tag {
       font-size: 12px;
@@ -168,19 +185,18 @@
       padding: 4px 10px;
       border-radius: 999px;
       background: var(--surface-2);
-      border: 1px solid var(--line);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* Bước 1: cân đối tỉ lệ chữ, không dư khoảng trống */
     .welcome-title {
-      font-size: clamp(20px, 4.4vw, 26px);
+      font-size: clamp(20px, 4.4vw, 25px);
       line-height: 1.28;
       font-weight: 700;
       letter-spacing: -0.015em;
       color: var(--ink);
     }
     .welcome-sub {
-      font-size: 14px;
+      font-size: 13.5px;
       line-height: 1.5;
       color: var(--muted);
     }
@@ -190,18 +206,17 @@
       justify-content: space-between;
       gap: 12px;
       padding: 13px 16px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--surface-2);
-      border: 1px solid rgba(24, 90, 189, 0.25);
-      color: var(--word);
+      border: 1px solid rgba(57, 255, 136, 0.32);
+      color: var(--neon);
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.16s var(--ease), transform 0.12s var(--ease);
+      transition: background 0.14s var(--ease), transform 0.1s var(--ease);
     }
-    .welcome-cta:active { transform: scale(0.99); background: rgba(24, 90, 189, 0.09); }
+    .welcome-cta:active { transform: scale(0.99); background: var(--neon-soft); }
 
-    /* Bước 2 */
     .perm-btn {
       width: 100%;
       display: flex;
@@ -209,20 +224,20 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 16px;
-      border-radius: 10px;
-      border: 1px solid rgba(24, 90, 189, 0.28);
-      background: rgba(24, 90, 189, 0.06);
+      border-radius: 11px;
+      border: 1px solid rgba(34, 211, 238, 0.26);
+      background: var(--surface-2);
       color: var(--ink);
       font-size: 14.5px;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
-      transition: background 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.12s var(--ease);
+      transition: background 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.1s var(--ease);
     }
     .perm-btn:active { transform: scale(0.99); }
     .perm-btn.granted {
-      background: rgba(16, 124, 65, 0.09);
-      border-color: rgba(16, 124, 65, 0.45);
+      background: rgba(57, 255, 136, 0.1);
+      border-color: rgba(57, 255, 136, 0.55);
     }
 
     .status-icon {
@@ -232,21 +247,23 @@
       display: grid;
       place-items: center;
       font-size: 14px;
-      font-weight: 700;
-      background: rgba(196, 62, 28, 0.12);
+      font-weight: 800;
+      background: rgba(251, 113, 133, 0.14);
       color: var(--err);
+      border: 1px solid rgba(251, 113, 133, 0.32);
     }
     .perm-btn.granted .status-icon {
-      background: rgba(16, 124, 65, 0.16);
-      color: var(--ok);
+      background: rgba(57, 255, 136, 0.18);
+      color: var(--neon);
+      border-color: rgba(57, 255, 136, 0.5);
     }
 
     .perm-note {
       font-size: 12.5px;
       color: var(--muted);
-      margin-top: -8px;
+      margin-top: -7px;
     }
-    .perm-note.ok { color: var(--ok); }
+    .perm-note.ok { color: var(--neon); }
     .perm-note.err { color: var(--err); }
 
     .picker-group {
@@ -261,54 +278,63 @@
       gap: 8px;
       font-size: 12px;
     }
-    .picker-label {
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .picker-sub {
-      color: var(--muted);
-    }
+    .picker-label { font-weight: 700; color: var(--ink); }
+    .picker-sub { color: var(--muted); }
+
     .chip-row {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
       gap: 7px;
     }
+    .chip-row.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chip-row.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .chip-row.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
     .chip-btn {
-      flex: 1 1 66px;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
+      padding: 10px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
       background: var(--surface-2);
       color: var(--ink);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
+      line-height: 1.2;
       cursor: pointer;
-      transition: background 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
+      transition: background 0.14s var(--ease), border-color 0.14s var(--ease), color 0.14s var(--ease);
     }
     .chip-btn.active {
-      background: var(--word);
-      border-color: var(--word);
-      color: #fff;
+      background: var(--neon-soft);
+      border-color: var(--neon);
+      color: var(--neon);
+      box-shadow: inset 0 0 0 1px rgba(57, 255, 136, 0.25);
+    }
+    .chip-btn[data-tier="high"].active {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: var(--teal);
+      color: var(--teal);
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.25);
     }
     .chip-btn:disabled {
-      opacity: 0.36;
+      opacity: 0.28;
       cursor: not-allowed;
     }
 
     .finish-btn {
       width: 100%;
       padding: 13px 18px;
-      border-radius: 10px;
-      border: none;
-      background: var(--excel);
-      color: #fff;
+      border-radius: 11px;
+      border: 1px solid rgba(57, 255, 136, 0.65);
+      background: linear-gradient(180deg, #39ff88, #16a34a);
+      color: #051109;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.2px;
       cursor: pointer;
-      transition: opacity 0.18s var(--ease), transform 0.12s var(--ease);
+      box-shadow: 0 10px 24px -10px var(--neon-glow);
+      transition: opacity 0.16s var(--ease), transform 0.1s var(--ease);
     }
     .finish-btn:disabled {
-      opacity: 0.38;
+      opacity: 0.3;
+      box-shadow: none;
       cursor: not-allowed;
     }
     .finish-btn:not(:disabled):active { transform: scale(0.99); }
@@ -325,9 +351,9 @@
       margin-top: 12px;
       padding: 10px 16px;
       border-radius: 8px;
-      border: 1px solid #fff;
-      background: #222;
-      color: #fff;
+      border: 1px solid var(--neon);
+      background: var(--surface);
+      color: var(--neon);
       font: 600 13px/1 sans-serif;
     }
   </style>
@@ -335,14 +361,14 @@
 <body>
   <!-- Bước 1 -->
   <section id="stepWelcome" class="screen active shown" aria-label="Giới thiệu">
-    <div class="office-card">
-      <div class="suite-bar"><i></i><i></i><i></i></div>
-      <div class="card-body">
+    <div class="panel">
+      <div class="accent-bar"><i></i><i></i><i></i></div>
+      <div class="panel-body">
         <div class="top-row">
-          <div class="suite-pills" aria-hidden="true">
-            <span class="pill w">W</span>
-            <span class="pill e">X</span>
-            <span class="pill p">P</span>
+          <div class="code-pills" aria-hidden="true">
+            <span class="pill h">H</span>
+            <span class="pill m">M</span>
+            <span class="pill n22">22</span>
           </div>
           <span class="step-tag">Bước 1 / 2</span>
         </div>
@@ -358,14 +384,14 @@
 
   <!-- Bước 2 -->
   <section id="stepPerm" class="screen" aria-label="Cấp quyền camera">
-    <div class="office-card">
-      <div class="suite-bar"><i></i><i></i><i></i></div>
-      <div class="card-body">
+    <div class="panel">
+      <div class="accent-bar"><i></i><i></i><i></i></div>
+      <div class="panel-body">
         <div class="top-row">
-          <div class="suite-pills" aria-hidden="true">
-            <span class="pill w">W</span>
-            <span class="pill e">X</span>
-            <span class="pill p">P</span>
+          <div class="code-pills" aria-hidden="true">
+            <span class="pill h">H</span>
+            <span class="pill m">M</span>
+            <span class="pill n22">22</span>
           </div>
           <span class="step-tag">Bước 2 / 2</span>
         </div>
@@ -381,7 +407,7 @@
             <span class="picker-label">Cấu hình máy</span>
             <span id="tierNote" class="picker-sub">An toàn · tối đa 1080p / 60 FPS</span>
           </div>
-          <div id="tierGroup" class="chip-row" role="group" aria-label="Cấu hình máy">
+          <div id="tierGroup" class="chip-row cols-2" role="group" aria-label="Cấu hình máy">
             <button class="chip-btn active" type="button" data-tier="mid">Máy trung bình</button>
             <button class="chip-btn" type="button" data-tier="high">Máy mạnh (4K · 120 FPS)</button>
           </div>
@@ -391,7 +417,7 @@
           <div class="picker-head">
             <span class="picker-label">Độ phân giải</span>
           </div>
-          <div id="resGroup" class="chip-row" role="group" aria-label="Độ phân giải">
+          <div id="resGroup" class="chip-row cols-4" role="group" aria-label="Độ phân giải">
             <button class="chip-btn" type="button" data-w="854" data-h="480" data-label="480p" data-tier-min="mid">480p</button>
             <button class="chip-btn active" type="button" data-w="1404" data-h="790" data-label="790p" data-tier-min="mid">790p</button>
             <button class="chip-btn" type="button" data-w="1920" data-h="1080" data-label="1080p" data-tier-min="mid">1080p</button>
@@ -403,7 +429,7 @@
           <div class="picker-head">
             <span class="picker-label">FPS</span>
           </div>
-          <div id="fpsGroup" class="chip-row" role="group" aria-label="FPS">
+          <div id="fpsGroup" class="chip-row cols-5" role="group" aria-label="FPS">
             <button class="chip-btn" type="button" data-fps="30" data-tier-min="mid">30</button>
             <button class="chip-btn" type="button" data-fps="45" data-tier-min="mid">45</button>
             <button class="chip-btn active" type="button" data-fps="60" data-tier-min="mid">60</button>
@@ -429,7 +455,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'cleancam_office_v1';
+    const STORAGE_KEY = 'cleancam_neon_v1';
 
     const stepWelcome = document.getElementById('stepWelcome');
     const nextStepBtn = document.getElementById('nextStepBtn');
@@ -456,7 +482,7 @@
 
     if (params.get('mirror') === '1') video.classList.add('mirror');
 
-    /* Âm thanh tổng hợp Web Audio API (click kiểu Minecraft + phản hồi gọn) */
+    /* Âm thanh tổng hợp Web Audio API (click kiểu Minecraft) */
     const SFX = (() => {
       let ctx = null;
       let noiseBuf = null;
@@ -467,17 +493,16 @@
         if (!ctx) ctx = new AudioCtx();
         if (ctx.state === 'suspended') ctx.resume().catch(() => {});
         if (!noiseBuf) {
-          const len = Math.floor(ctx.sampleRate * 0.06);
+          const len = Math.floor(ctx.sampleRate * 0.05);
           noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
           const data = noiseBuf.getChannelData(0);
           for (let i = 0; i < len; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.24));
           }
         }
         return ctx;
       }
 
-      // Tiếng click giòn kiểu nút gỗ/UI Minecraft
       function mcClick(pitchMul = 1) {
         const c = ensureCtx();
         if (!c) return;
@@ -487,7 +512,7 @@
         noise.buffer = noiseBuf;
         const bp = c.createBiquadFilter();
         bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(1450 * pitchMul, t);
+        bp.frequency.setValueAtTime(1480 * pitchMul, t);
         bp.Q.setValueAtTime(2.6, t);
 
         const nGain = c.createGain();
@@ -511,9 +536,7 @@
         osc.stop(t + 0.026);
       }
 
-      function step() {
-        mcClick(1.12);
-      }
+      function step() { mcClick(1.12); }
 
       function ok() {
         const c = ensureCtx();
@@ -524,12 +547,12 @@
         const g = c.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(660, t);
-        osc.frequency.setValueAtTime(880, t + 0.055);
+        osc.frequency.setValueAtTime(920, t + 0.055);
         g.gain.setValueAtTime(0.07, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
         osc.connect(g).connect(c.destination);
         osc.start(t);
-        osc.stop(t + 0.17);
+        osc.stop(t + 0.16);
       }
 
       function err() {
@@ -540,7 +563,7 @@
         const g = c.createGain();
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(210, t);
-        osc.frequency.linearRampToValueAtTime(145, t + 0.13);
+        osc.frequency.linearRampToValueAtTime(140, t + 0.13);
         g.gain.setValueAtTime(0.05, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
         osc.connect(g).connect(c.destination);
@@ -593,7 +616,7 @@
         hideEl.classList.remove('active');
         showEl.classList.add('active');
         requestAnimationFrame(() => showEl.classList.add('shown'));
-      }, 150);
+      }, 110);
     }
 
     function syncChipsUI() {
@@ -667,7 +690,7 @@
 
     function setFpsValue(fps) {
       fpsHud.textContent = String(fps);
-      fpsHud.style.color = fps >= 45 ? '#4ade80' : (fps >= 28 ? '#facc15' : '#f87171');
+      fpsHud.style.color = fps >= 45 ? '#39ff88' : (fps >= 28 ? '#fbbf24' : '#fb7185');
     }
 
     function stopFpsCounter() {
@@ -765,7 +788,19 @@
 
     async function openCameraStream(attachToVideo, force = false) {
       const desiredKey = `${selectedRes.w}x${selectedRes.h}@${selectedFps}`;
-      if (!force && attachToVideo && currentStream && currentKey === desiredKey) {
+      const track = currentStream?.getVideoTracks?.()[0];
+
+      if (!force && attachToVideo && currentStream && track?.readyState === 'live') {
+        if (currentKey !== desiredKey && typeof track.applyConstraints === 'function') {
+          try {
+            await track.applyConstraints({
+              width: { ideal: selectedRes.w },
+              height: { ideal: selectedRes.h },
+              frameRate: { ideal: selectedFps }
+            });
+            currentKey = desiredKey;
+          } catch (_) {}
+        }
         video.srcObject = currentStream;
         startFpsCounter();
         showAndScheduleFade();
@@ -776,7 +811,7 @@
       starting = true;
       errWrap.style.display = 'none';
       stopStream();
-      await sleep(160);
+      await sleep(120);
 
       const attempts = [
         {
@@ -816,7 +851,7 @@
           return true;
         } catch (err) {
           lastErr = err;
-          await sleep(140);
+          await sleep(120);
         }
       }
 
@@ -870,7 +905,7 @@
         stepPerm.classList.remove('active');
         camStage.classList.add('active');
         requestAnimationFrame(() => camStage.classList.add('shown'));
-      }, 150);
+      }, 110);
       await openCameraStream(true, false);
     });
 
