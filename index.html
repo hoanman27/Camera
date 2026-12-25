@@ -22,6 +22,31 @@
       background: #000;
     }
     .mirror { transform: scaleX(-1); }
+
+    #fsBtn {
+      position: fixed;
+      right: 18px;
+      bottom: 22px;
+      z-index: 20;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 15, 15, 0.65);
+      color: #fff;
+      font: 600 14px/1 system-ui, -apple-system, sans-serif;
+      backdrop-filter: blur(6px);
+      opacity: 1;
+      transition: opacity 0.9s ease;
+      cursor: pointer;
+    }
+    #fsBtn.faded {
+      opacity: 0.08;
+    }
+    #fsBtn.faded:active {
+      opacity: 1;
+      transition: none;
+    }
+
     #err {
       position: fixed;
       inset: 16px;
@@ -30,63 +55,109 @@
       white-space: pre-wrap;
       display: none;
       pointer-events: none;
+      z-index: 30;
     }
   </style>
 </head>
 <body>
   <video id="cam" autoplay playsinline muted></video>
+  <button id="fsBtn" type="button">Full màn hình</button>
   <div id="err"></div>
 
   <script>
     const video = document.getElementById('cam');
+    const fsBtn = document.getElementById('fsBtn');
     const errBox = document.getElementById('err');
     const params = new URLSearchParams(location.search);
 
     if (params.get('mirror') === '1') video.classList.add('mirror');
 
-    const w = Number(params.get('w')) || 1920;
-    const h = Number(params.get('h')) || 1080;
-    const fps = Number(params.get('fps')) || 60;
+    // Khóa mặc định 790p (tỉ lệ 16:9 ~ 1404x790) và 60fps; có thể ghi đè bằng ?w=&h=&fps=
+    const targetH = Number(params.get('h')) || 790;
+    const targetW = Number(params.get('w')) || Math.round(targetH * (16 / 9));
+    const targetFps = Number(params.get('fps')) || 60;
 
-    async function startCam() {
-      const constraints = {
-        audio: false,
-        video: {
-          facingMode: { ideal: 'environment' },
-          width: { ideal: w },
-          height: { ideal: h },
-          frameRate: { ideal: fps }
-        }
-      };
-
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia(constraints);
-        video.srcObject = stream;
-      } catch (e) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
-          video.srcObject = stream;
-        } catch (e2) {
-          errBox.style.display = 'block';
-          errBox.textContent = 'Không mở được camera:\n' + e2.message;
-        }
-      }
+    let fadeTimer = null;
+    function showAndScheduleFade() {
+      fsBtn.classList.remove('faded');
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(() => {
+        fsBtn.classList.add('faded');
+      }, 2500);
     }
 
-    // Chạm 2 lần để vào/thoát fullscreen (không để nút nổi)
-    let lastTap = 0;
-    document.addEventListener('pointerup', () => {
-      const now = Date.now();
-      if (now - lastTap < 300) {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen?.().catch(() => {});
+    function syncFsLabel() {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      fsBtn.textContent = isFs ? 'Thoát full' : 'Full màn hình';
+    }
+
+    async function toggleFullscreen() {
+      showAndScheduleFade();
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      try {
+        if (!isFs) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) await el.requestFullscreen();
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+          try { await screen.orientation?.lock?.('landscape'); } catch (_) {}
         } else {
-          document.exitFullscreen?.().catch(() => {});
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
         }
-      }
-      lastTap = now;
+      } catch (_) {}
+      syncFsLabel();
+    }
+
+    fsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFullscreen();
     });
 
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target !== fsBtn) showAndScheduleFade();
+    });
+
+    document.addEventListener('fullscreenchange', syncFsLabel);
+    document.addEventListener('webkitfullscreenchange', syncFsLabel);
+
+    async function startCam() {
+      const attempts = [
+        {
+          audio: false,
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: targetW },
+            height: { ideal: targetH },
+            frameRate: { ideal: targetFps, min: 30 }
+          }
+        },
+        {
+          audio: false,
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            frameRate: { ideal: 60 }
+          }
+        },
+        { audio: false, video: true }
+      ];
+
+      for (const constraints of attempts) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          video.srcObject = stream;
+          showAndScheduleFade();
+          return;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      errBox.style.display = 'block';
+      errBox.textContent = 'Không mở được camera:\n' + (lastErr?.message || 'Unknown error');
+    }
+
+    let lastErr = null;
     startCam();
   </script>
 </body>
