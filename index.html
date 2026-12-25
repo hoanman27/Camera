@@ -17,7 +17,6 @@
       --neon-soft: rgba(57, 255, 136, 0.14);
       --neon-glow: rgba(57, 255, 136, 0.35);
       --teal: #22d3ee;
-      --warn: #fbbf24;
       --err: #fb7185;
       --ease: cubic-bezier(0.2, 0.85, 0.25, 1);
     }
@@ -55,23 +54,20 @@
     }
     .mirror { transform: translateZ(0) scaleX(-1); }
 
+    /* Chỉ còn số FPS trần, không khung/viền/nền */
     #fpsHud {
       position: fixed;
-      left: max(12px, env(safe-area-inset-left));
-      top: max(12px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      top: max(14px, env(safe-area-inset-top));
       z-index: 20;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: rgba(7, 10, 12, 0.68);
-      border: 1px solid rgba(57, 255, 136, 0.28);
       color: #ffffff;
-      font: 700 13px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      font: 800 18px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.95);
       pointer-events: none;
-      opacity: 1;
       transition: color 0.16s ease;
     }
 
-    /* Cụm nút góc dưới phải: cây bút tròn + Full màn hình */
+    /* Cụm nút góc dưới phải: biến mất hẳn sau 3s, chạm màn hình mới hiện */
     #dockControls {
       position: fixed;
       right: max(18px, env(safe-area-inset-right));
@@ -81,10 +77,15 @@
       align-items: center;
       gap: 10px;
       opacity: 1;
-      transition: opacity 0.9s var(--ease);
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.35s var(--ease), visibility 0.35s var(--ease);
     }
-    #dockControls.faded { opacity: 0.08; }
-    #dockControls.faded:active, #dockControls:focus-within { opacity: 1; transition: none; }
+    #dockControls.hidden-dock {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
 
     #editBtn {
       width: 42px;
@@ -166,11 +167,7 @@
       gap: 10px;
     }
 
-    .code-pills {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .code-pills { display: inline-flex; align-items: center; gap: 6px; }
     .pill {
       min-width: 26px;
       height: 24px;
@@ -204,11 +201,7 @@
       letter-spacing: -0.015em;
       color: var(--ink);
     }
-    .welcome-sub {
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: var(--muted);
-    }
+    .welcome-sub { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
     .welcome-cta {
       display: flex;
       align-items: center;
@@ -224,12 +217,7 @@
       cursor: pointer;
     }
 
-    .perm-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .perm-stack { display: flex; flex-direction: column; gap: 8px; }
     .perm-btn {
       width: 100%;
       display: flex;
@@ -270,19 +258,11 @@
       border-color: rgba(57, 255, 136, 0.5);
     }
 
-    .perm-note {
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.4;
-    }
+    .perm-note { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
     .perm-note.ok { color: var(--neon); }
     .perm-note.err { color: var(--err); }
 
-    .picker-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .picker-group { display: flex; flex-direction: column; gap: 6px; }
     .picker-head {
       display: flex;
       align-items: center;
@@ -293,13 +273,9 @@
     .picker-label { font-weight: 700; color: var(--ink); }
     .picker-sub { color: var(--muted); }
 
-    .chip-row {
-      display: grid;
-      gap: 7px;
-    }
+    .chip-row { display: grid; gap: 7px; }
     .chip-row.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .chip-row.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .chip-row.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
     .chip-btn {
       padding: 9px 7px;
@@ -325,6 +301,22 @@
       box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.25);
     }
     .chip-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+
+    /* Ô Lock 30 FPS màu tối rõ ràng là bị khóa, không chỉnh được */
+    .fps-lock-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: #080b0d;
+      color: #53615b;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-align: center;
+      user-select: none;
+      cursor: not-allowed;
+    }
 
     .finish-btn {
       width: 100%;
@@ -414,11 +406,11 @@
         <div class="picker-group">
           <div class="picker-head">
             <span class="picker-label">Cấu hình máy</span>
-            <span id="tierNote" class="picker-sub">An toàn · tối đa 1080p / 60 FPS</span>
+            <span id="tierNote" class="picker-sub">An toàn · tối đa 1080p</span>
           </div>
           <div id="tierGroup" class="chip-row cols-2" role="group" aria-label="Cấu hình máy">
             <button class="chip-btn active" type="button" data-tier="mid">Máy trung bình</button>
-            <button class="chip-btn" type="button" data-tier="high">Máy mạnh (4K · 120 FPS)</button>
+            <button class="chip-btn" type="button" data-tier="high">Máy mạnh (4K)</button>
           </div>
         </div>
 
@@ -438,13 +430,7 @@
           <div class="picker-head">
             <span class="picker-label">FPS</span>
           </div>
-          <div id="fpsGroup" class="chip-row cols-5" role="group" aria-label="FPS">
-            <button class="chip-btn" type="button" data-fps="30" data-tier-min="mid">30</button>
-            <button class="chip-btn" type="button" data-fps="45" data-tier-min="mid">45</button>
-            <button class="chip-btn active" type="button" data-fps="60" data-tier-min="mid">60</button>
-            <button class="chip-btn" type="button" data-fps="90" data-tier-min="high" disabled>90</button>
-            <button class="chip-btn" type="button" data-fps="120" data-tier-min="high" disabled>120</button>
-          </div>
+          <div class="fps-lock-box" aria-disabled="true">Lock 30FPS</div>
         </div>
 
         <button id="finishBtn" class="finish-btn" type="button" disabled>Finish</button>
@@ -474,7 +460,8 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'cleancam_neon_v2';
+    const STORAGE_KEY = 'cleancam_neon_v3';
+    const TARGET_FPS_CAP = 45;
 
     const stepWelcome = document.getElementById('stepWelcome');
     const nextStepBtn = document.getElementById('nextStepBtn');
@@ -491,7 +478,6 @@
 
     const tierButtons = [...document.querySelectorAll('#tierGroup .chip-btn')];
     const resButtons = [...document.querySelectorAll('#resGroup .chip-btn')];
-    const fpsButtons = [...document.querySelectorAll('#fpsGroup .chip-btn')];
 
     const video = document.getElementById('cam');
     const fpsHud = document.getElementById('fpsHud');
@@ -582,7 +568,6 @@
 
     let selectedTier = 'mid';
     let selectedRes = { w: 1280, h: 720, label: '720p' };
-    let selectedFps = 60;
 
     let hasCamPerm = false;
     let hasMicPerm = false;
@@ -590,7 +575,7 @@
     let currentKey = '';
     let starting = false;
     let enteredViewer = false;
-    let fadeTimer = null;
+    let hideTimer = null;
     let fpsRafId = null;
     let fpsRvfcId = null;
     let fpsActive = false;
@@ -602,7 +587,6 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           tier: selectedTier,
           res: selectedRes,
-          fps: selectedFps,
           mic: hasMicPerm
         }));
       } catch (_) {}
@@ -614,7 +598,6 @@
         if (!raw) return;
         if (raw.tier === 'high' || raw.tier === 'mid') selectedTier = raw.tier;
         if (raw.res?.w && raw.res?.h && raw.res?.label) selectedRes = raw.res;
-        if ([30, 45, 60, 90, 120].includes(Number(raw.fps))) selectedFps = Number(raw.fps);
         if (typeof raw.mic === 'boolean') hasMicPerm = raw.mic;
       } catch (_) {}
     }
@@ -642,16 +625,15 @@
       if (type) permNote.classList.add(type);
     }
 
-    function syncChipsUI() {
+    function syncResUI() {
       resButtons.forEach(b => b.classList.toggle('active', b.dataset.label === selectedRes.label));
-      fpsButtons.forEach(b => b.classList.toggle('active', Number(b.dataset.fps) === selectedFps));
     }
 
     function applyTierLimits(tier) {
       selectedTier = tier;
       const isHigh = tier === 'high';
       tierButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.tier === tier));
-      tierNote.textContent = isHigh ? 'Mở khóa 4K & 90/120 FPS' : 'An toàn · tối đa 1080p / 60 FPS';
+      tierNote.textContent = isHigh ? 'Mở khóa 4K' : 'An toàn · tối đa 1080p';
 
       resButtons.forEach(btn => {
         const disabled = !isHigh && btn.dataset.tierMin === 'high';
@@ -661,15 +643,7 @@
         }
       });
 
-      fpsButtons.forEach(btn => {
-        const disabled = !isHigh && btn.dataset.tierMin === 'high';
-        btn.disabled = disabled;
-        if (disabled && selectedFps === Number(btn.dataset.fps)) {
-          selectedFps = 60;
-        }
-      });
-
-      syncChipsUI();
+      syncResUI();
       savePrefs();
     }
 
@@ -682,19 +656,13 @@
       if (btn.disabled) return;
       SFX.mcClick(1.04);
       selectedRes = { w: Number(btn.dataset.w), h: Number(btn.dataset.h), label: btn.dataset.label };
-      syncChipsUI(); savePrefs();
+      syncResUI(); savePrefs();
     }));
 
-    fpsButtons.forEach(btn => btn.addEventListener('click', () => {
-      if (btn.disabled) return;
-      SFX.mcClick(1.08);
-      selectedFps = Number(btn.dataset.fps);
-      syncChipsUI(); savePrefs();
-    }));
-
+    /* Đỏ = lag (<28), Vàng = trung (28-44), Trắng = cao/bình thường (>=45) */
     function setFpsValue(fps) {
       fpsHud.textContent = String(fps);
-      fpsHud.style.color = fps >= 45 ? '#39ff88' : (fps >= 28 ? '#fbbf24' : '#fb7185');
+      fpsHud.style.color = fps >= 45 ? '#ffffff' : (fps >= 28 ? '#fbbf24' : '#fb7185');
     }
 
     function stopFpsCounter() {
@@ -750,10 +718,10 @@
       video.srcObject = null;
     }
 
-    function showAndScheduleFade() {
-      dockControls.classList.remove('faded');
-      clearTimeout(fadeTimer);
-      fadeTimer = setTimeout(() => dockControls.classList.add('faded'), 2500);
+    function showDockAndHideAfter3s() {
+      dockControls.classList.remove('hidden-dock');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => dockControls.classList.add('hidden-dock'), 3000);
     }
 
     function syncFsLabel() {
@@ -763,7 +731,7 @@
 
     async function toggleFullscreen() {
       SFX.mcClick(1.02);
-      showAndScheduleFade();
+      showDockAndHideAfter3s();
       const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
       try {
         if (!isFs) {
@@ -783,7 +751,7 @@
       try {
         const s = await navigator.mediaDevices.getUserMedia({
           audio: false,
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: TARGET_FPS_CAP } }
         });
         s.getTracks().forEach(t => t.stop());
         hasCamPerm = true;
@@ -820,13 +788,13 @@
     }
 
     async function openViewerStream(force = false) {
-      const desiredKey = `${selectedRes.w}x${selectedRes.h}@${selectedFps}|mic=${hasMicPerm ? 1 : 0}`;
+      const desiredKey = `${selectedRes.w}x${selectedRes.h}@${TARGET_FPS_CAP}|mic=${hasMicPerm ? 1 : 0}`;
       const track = activeStream?.getVideoTracks?.()[0];
 
       if (!force && activeStream && track?.readyState === 'live' && currentKey === desiredKey) {
         video.srcObject = activeStream;
         startFpsCounter();
-        showAndScheduleFade();
+        showDockAndHideAfter3s();
         return;
       }
 
@@ -847,7 +815,7 @@
             facingMode: { ideal: 'environment' },
             width: { ideal: selectedRes.w },
             height: { ideal: selectedRes.h },
-            frameRate: { ideal: selectedFps, min: Math.min(30, selectedFps) }
+            frameRate: { ideal: TARGET_FPS_CAP, max: TARGET_FPS_CAP }
           }
         },
         {
@@ -856,7 +824,7 @@
             facingMode: { ideal: 'environment' },
             width: { ideal: 1280 },
             height: { ideal: 720 },
-            frameRate: { ideal: 60 }
+            frameRate: { ideal: TARGET_FPS_CAP, max: TARGET_FPS_CAP }
           }
         },
         { audio: false, video: { facingMode: { ideal: 'environment' } } },
@@ -870,13 +838,12 @@
           activeStream = stream;
           currentKey = desiredKey;
           video.srcObject = stream;
-          // Nới frameRate nếu ISP đang kẹp thấp
           const vt = stream.getVideoTracks()[0];
           if (vt && typeof vt.applyConstraints === 'function') {
-            vt.applyConstraints({ frameRate: { ideal: selectedFps } }).catch(() => {});
+            vt.applyConstraints({ frameRate: { ideal: TARGET_FPS_CAP, max: TARGET_FPS_CAP } }).catch(() => {});
           }
           startFpsCounter();
-          showAndScheduleFade();
+          showDockAndHideAfter3s();
           starting = false;
           return;
         } catch (err) {
@@ -925,6 +892,7 @@
     editBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       SFX.step();
+      clearTimeout(hideTimer);
       enteredViewer = false;
       stopStream();
       switchScreen(camStage, stepPerm);
@@ -934,7 +902,7 @@
 
     document.addEventListener('pointerdown', (e) => {
       if (enteredViewer && !dockControls.contains(e.target) && !errWrap.contains(e.target)) {
-        showAndScheduleFade();
+        showDockAndHideAfter3s();
       }
     });
 
