@@ -23,6 +23,22 @@
     }
     .mirror { transform: scaleX(-1); }
 
+    #fpsHud {
+      position: fixed;
+      left: 12px;
+      top: 12px;
+      z-index: 20;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font: 700 11px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.3px;
+      pointer-events: none;
+      opacity: 1;
+    }
+
     #fsBtn {
       position: fixed;
       right: 18px;
@@ -39,45 +55,126 @@
       transition: opacity 0.9s ease;
       cursor: pointer;
     }
-    #fsBtn.faded {
-      opacity: 0.08;
-    }
-    #fsBtn.faded:active {
-      opacity: 1;
-      transition: none;
-    }
+    #fsBtn.faded { opacity: 0.08; }
+    #fsBtn.faded:active { opacity: 1; transition: none; }
 
-    #err {
+    #errWrap {
       position: fixed;
       inset: 16px;
       color: #fff;
-      font: 14px/1.4 monospace;
-      white-space: pre-wrap;
+      font: 14px/1.45 monospace;
       display: none;
-      pointer-events: none;
       z-index: 30;
+    }
+    #retryBtn {
+      margin-top: 12px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #fff;
+      background: #222;
+      color: #fff;
+      font: 600 13px/1 sans-serif;
     }
   </style>
 </head>
 <body>
   <video id="cam" autoplay playsinline muted></video>
+  <div id="fpsHud">-- FPS</div>
   <button id="fsBtn" type="button">Full màn hình</button>
-  <div id="err"></div>
+  <div id="errWrap">
+    <pre id="errText"></pre>
+    <button id="retryBtn" type="button">Mở lại camera</button>
+  </div>
 
   <script>
     const video = document.getElementById('cam');
+    const fpsHud = document.getElementById('fpsHud');
     const fsBtn = document.getElementById('fsBtn');
-    const errBox = document.getElementById('err');
+    const errWrap = document.getElementById('errWrap');
+    const errText = document.getElementById('errText');
+    const retryBtn = document.getElementById('retryBtn');
     const params = new URLSearchParams(location.search);
 
     if (params.get('mirror') === '1') video.classList.add('mirror');
 
-    // Khóa mặc định 790p (tỉ lệ 16:9 ~ 1404x790) và 60fps; có thể ghi đè bằng ?w=&h=&fps=
     const targetH = Number(params.get('h')) || 790;
     const targetW = Number(params.get('w')) || Math.round(targetH * (16 / 9));
     const targetFps = Number(params.get('fps')) || 60;
 
+    let currentStream = null;
+    let starting = false;
     let fadeTimer = null;
+    let fpsRafId = null;
+    let fpsRvfcId = null;
+    let fpsActive = false;
+
+    function stopFpsCounter() {
+      fpsActive = false;
+      if (fpsRafId !== null) {
+        cancelAnimationFrame(fpsRafId);
+        fpsRafId = null;
+      }
+      if (fpsRvfcId !== null && typeof video.cancelVideoFrameCallback === 'function') {
+        video.cancelVideoFrameCallback(fpsRvfcId);
+        fpsRvfcId = null;
+      }
+      fpsHud.textContent = '-- FPS';
+    }
+
+    function startFpsCounter() {
+      stopFpsCounter();
+      fpsActive = true;
+
+      if (typeof video.requestVideoFrameCallback === 'function') {
+        let frames = 0;
+        let lastTime = performance.now();
+        let lastMediaTime = null;
+
+        const onFrame = (now, metadata) => {
+          if (!fpsActive) return;
+          if (metadata?.mediaTime !== lastMediaTime) {
+            frames++;
+            lastMediaTime = metadata?.mediaTime;
+          }
+          const elapsed = now - lastTime;
+          if (elapsed >= 500) {
+            const fps = Math.round((frames * 1000) / elapsed);
+            fpsHud.textContent = `${fps} FPS`;
+            frames = 0;
+            lastTime = now;
+          }
+          fpsRvfcId = video.requestVideoFrameCallback(onFrame);
+        };
+        fpsRvfcId = video.requestVideoFrameCallback(onFrame);
+        return;
+      }
+
+      let frames = 0;
+      let lastTime = performance.now();
+      const loop = (now) => {
+        if (!fpsActive) return;
+        frames++;
+        const elapsed = now - lastTime;
+        if (elapsed >= 500) {
+          const fps = Math.round((frames * 1000) / elapsed);
+          fpsHud.textContent = `${fps} FPS`;
+          frames = 0;
+          lastTime = now;
+        }
+        fpsRafId = requestAnimationFrame(loop);
+      };
+      fpsRafId = requestAnimationFrame(loop);
+    }
+
+    function stopStream() {
+      stopFpsCounter();
+      if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+        currentStream = null;
+      }
+      video.srcObject = null;
+    }
+
     function showAndScheduleFade() {
       fsBtn.classList.remove('faded');
       clearTimeout(fadeTimer);
@@ -114,13 +211,21 @@
     });
 
     document.addEventListener('pointerdown', (e) => {
-      if (e.target !== fsBtn) showAndScheduleFade();
+      if (e.target !== fsBtn && !errWrap.contains(e.target)) showAndScheduleFade();
     });
 
     document.addEventListener('fullscreenchange', syncFsLabel);
     document.addEventListener('webkitfullscreenchange', syncFsLabel);
 
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
     async function startCam() {
+      if (starting) return;
+      starting = true;
+      errWrap.style.display = 'none';
+      stopStream();
+      await sleep(250);
+
       const attempts = [
         {
           audio: false,
@@ -128,36 +233,44 @@
             facingMode: { ideal: 'environment' },
             width: { ideal: targetW },
             height: { ideal: targetH },
-            frameRate: { ideal: targetFps, min: 30 }
+            frameRate: { ideal: targetFps }
           }
         },
         {
           audio: false,
-          video: {
-            facingMode: { ideal: 'environment' },
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-            frameRate: { ideal: 60 }
-          }
+          video: { facingMode: { ideal: 'environment' } }
         },
         { audio: false, video: true }
       ];
 
+      let lastErr = null;
       for (const constraints of attempts) {
         try {
           const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          currentStream = stream;
           video.srcObject = stream;
+          startFpsCounter();
           showAndScheduleFade();
+          starting = false;
           return;
         } catch (err) {
           lastErr = err;
+          await sleep(200);
         }
       }
-      errBox.style.display = 'block';
-      errBox.textContent = 'Không mở được camera:\n' + (lastErr?.message || 'Unknown error');
+
+      starting = false;
+      errWrap.style.display = 'block';
+      errText.textContent = 'Không mở được camera:\n' + (lastErr?.name || '') + (lastErr?.message ? ': ' + lastErr.message : '');
     }
 
-    let lastErr = null;
+    retryBtn.addEventListener('click', startCam);
+    window.addEventListener('pagehide', stopStream);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopStream();
+      else startCam();
+    });
+
     startCam();
   </script>
 </body>
