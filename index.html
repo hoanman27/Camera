@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Clean Cam" />
-  <title>Clean Cam</title>
+  <title>Clean Cam — Điều khoản & Camera</title>
   <link id="faviconSvg" rel="icon" type="image/svg+xml" href="" />
   <link id="appleIconLink" rel="apple-touch-icon" href="" />
   <style>
@@ -29,11 +29,11 @@
       --cam-zoom: 1;
       --cam-mirror: 1;
       --cam-bright: 1;
-      --cam-contrast: 1.04;
-      --cam-saturate: 1.04;
+      --cam-contrast: 1.03;
+      --cam-saturate: 1.02;
       --cam-blur: 0px;
       --grain-opacity: 0;
-      --vig-opacity: 0.18;
+      --vig-opacity: 0.12;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -48,7 +48,6 @@
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
     }
 
-    /* Màn hình xem camera */
     #camStage {
       position: fixed;
       inset: 0;
@@ -77,7 +76,6 @@
       filter: url(#camCrisp) brightness(var(--cam-bright)) contrast(var(--cam-contrast)) saturate(var(--cam-saturate)) blur(var(--cam-blur));
     }
 
-    /* Vignette nhẹ kiểu ống kính Pro + Hạt nhiễu ISO cao */
     #lensVignette {
       position: fixed;
       inset: 0;
@@ -85,7 +83,7 @@
       z-index: 11;
       opacity: var(--vig-opacity);
       contain: strict;
-      background: radial-gradient(circle at 50% 50%, transparent 62%, rgba(0, 0, 0, 0.55) 100%);
+      background: radial-gradient(circle at 50% 50%, transparent 66%, rgba(0, 0, 0, 0.52) 100%);
     }
     #grainLayer {
       position: fixed;
@@ -100,7 +98,6 @@
       background-size: 9px 9px, 13px 13px;
     }
 
-    /* Vòng nét chạm màn hình */
     #focusReticle {
       position: fixed;
       width: 72px;
@@ -119,20 +116,28 @@
       transform: translate3d(-50%, -50%, 0) scale(1);
     }
 
-    /* Chỉ còn số FPS trần, không khung/viền/nền */
-    #fpsHud {
+    #telemetryHud {
       position: fixed;
       left: max(14px, env(safe-area-inset-left));
       top: max(14px, env(safe-area-inset-top));
       z-index: 20;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      pointer-events: none;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.94), 0 0 2px rgba(0, 0, 0, 0.98);
+    }
+    #fpsHud {
       color: #ffffff;
       font: 800 18px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.95);
-      pointer-events: none;
       transition: color 0.14s ease;
     }
+    #resHud {
+      color: rgba(234, 246, 239, 0.86);
+      font: 700 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.2px;
+    }
 
-    /* Thông báo ngắn khi OS chặn khóa xoay / chụp ảnh */
     #rotToast {
       position: fixed;
       top: max(14px, env(safe-area-inset-top));
@@ -151,12 +156,8 @@
       transform: translate3d(0, -6px, 0);
       transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
     }
-    #rotToast.show {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
+    #rotToast.show { opacity: 1; transform: translate3d(0, 0, 0); }
 
-    /* Cụm điều khiển đồng bộ mờ & tự ẩn sau 3s */
     .dock-sync {
       opacity: 1;
       visibility: visible;
@@ -170,7 +171,6 @@
       transform: translate3d(0, 8px, 0);
     }
 
-    /* Thanh Pro kiểu Samsung (ISO, SPEED, EV, FOCUS - không WB, không Zoom) */
     #proBarWrap {
       position: fixed;
       left: 50%;
@@ -182,9 +182,7 @@
       flex-direction: column;
       gap: 8px;
     }
-    #proBarWrap.hidden-dock {
-      transform: translate3d(-50%, 10px, 0);
-    }
+    #proBarWrap.hidden-dock { transform: translate3d(-50%, 10px, 0); }
 
     #proSliderDrawer {
       display: none;
@@ -198,467 +196,202 @@
     }
     #proSliderDrawer.open { display: flex; }
 
-    .drawer-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
+    .drawer-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     #proResetBtn {
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
+      width: 28px; height: 28px; border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--ink);
-      font-size: 14px;
-      cursor: pointer;
+      background: rgba(255, 255, 255, 0.06); color: var(--ink); font-size: 14px; cursor: pointer;
     }
-
-    #proSliderLabel {
-      font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--amber);
-      letter-spacing: 0.3px;
-    }
-
-    .drawer-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    #proSliderLabel { font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--amber); letter-spacing: 0.3px; }
+    .drawer-actions { display: inline-flex; align-items: center; gap: 6px; }
     #proHdrBtn, #proAutoBtn {
-      padding: 5px 9px;
-      border-radius: 999px;
+      padding: 5px 9px; border-radius: 999px;
       border: 1px solid rgba(57, 255, 136, 0.38);
-      background: rgba(57, 255, 136, 0.14);
-      color: var(--neon);
-      font: 700 10px/1 sans-serif;
-      letter-spacing: 0.5px;
-      cursor: pointer;
+      background: rgba(57, 255, 136, 0.14); color: var(--neon);
+      font: 700 10px/1 sans-serif; letter-spacing: 0.5px; cursor: pointer;
     }
-    #proHdrBtn.on {
-      border-color: var(--teal);
-      background: rgba(34, 211, 238, 0.18);
-      color: var(--teal);
-    }
-
+    #proHdrBtn.on { border-color: var(--teal); background: rgba(34, 211, 238, 0.18); color: var(--teal); }
     #proCloseBtn {
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      cursor: pointer;
+      width: 26px; height: 26px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14); background: transparent; color: var(--muted); font-size: 13px; cursor: pointer;
     }
-
-    .ruler-wrap {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .ruler-scale {
-      display: flex;
-      justify-content: space-between;
-      font: 600 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--muted);
-      padding: 0 2px;
-    }
-
-    #proRange {
-      width: 100%;
-      accent-color: var(--amber);
-      height: 6px;
-      cursor: pointer;
-    }
-
-    .ruler-ticks {
-      display: grid;
-      grid-template-columns: repeat(13, 1fr);
-      align-items: end;
-      height: 10px;
-      padding: 0 4px;
-      pointer-events: none;
-    }
-    .ruler-ticks i {
-      display: block;
-      width: 1.5px;
-      height: 5px;
-      margin: 0 auto;
-      background: rgba(255, 255, 255, 0.25);
-    }
-    .ruler-ticks i:nth-child(7) {
-      height: 10px;
-      background: var(--amber);
-    }
+    .ruler-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .ruler-scale { display: flex; justify-content: space-between; font: 600 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); padding: 0 2px; }
+    #proRange { width: 100%; accent-color: var(--amber); height: 6px; cursor: pointer; }
+    .ruler-ticks { display: grid; grid-template-columns: repeat(13, 1fr); align-items: end; height: 10px; padding: 0 4px; pointer-events: none; }
+    .ruler-ticks i { display: block; width: 1.5px; height: 5px; margin: 0 auto; background: rgba(255, 255, 255, 0.25); }
+    .ruler-ticks i:nth-child(7) { height: 10px; background: var(--amber); }
 
     #proPillBar {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      padding: 6px;
-      border-radius: 999px;
-      background: rgba(8, 12, 16, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 6px;
+      border-radius: 999px; background: rgba(8, 12, 16, 0.92); border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
     }
-
     .pro-pill {
-      appearance: none;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 6px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1px;
-      cursor: pointer;
-      transition: background 0.12s var(--ease), border-color 0.12s var(--ease), color 0.12s var(--ease);
+      appearance: none; border: 1px solid transparent; background: transparent; color: var(--ink);
+      border-radius: 999px; padding: 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer;
     }
-    .pro-pill .k {
-      font: 700 9.5px/1 sans-serif;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-    }
-    .pro-pill .v {
-      font: 700 11px/1.15 ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--ink);
-      white-space: nowrap;
-    }
-    .pro-pill.active {
-      background: rgba(245, 185, 33, 0.18);
-      border-color: rgba(245, 185, 33, 0.55);
-    }
-    .pro-pill.active .k,
-    .pro-pill.active .v { color: var(--amber); }
+    .pro-pill .k { font: 700 9.5px/1 sans-serif; letter-spacing: 0.6px; color: var(--muted); }
+    .pro-pill .v { font: 700 11px/1.15 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); white-space: nowrap; }
+    .pro-pill.active { background: rgba(245, 185, 33, 0.18); border-color: rgba(245, 185, 33, 0.55); }
+    .pro-pill.active .k, .pro-pill.active .v { color: var(--amber); }
     .pro-pill.manual-on:not(.active) .v { color: var(--teal); }
 
-    /* Cụm nút góc dưới phải: đồng bộ mờ & tự ẩn sau 3s */
     #dockControls {
-      position: fixed;
-      right: max(18px, env(safe-area-inset-right));
-      bottom: max(20px, env(safe-area-inset-bottom));
-      z-index: 20;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
+      z-index: 20; display: inline-flex; align-items: center; gap: 8px;
     }
-
     .dock-icon-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 999px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
+      width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center; cursor: pointer;
       transition: transform 0.12s var(--ease), background 0.14s var(--ease), border-color 0.14s var(--ease);
     }
-
-    #snapBtn {
-      border: 1px solid rgba(234, 246, 239, 0.45);
-      background: rgba(18, 24, 28, 0.92);
-      color: var(--ink);
-    }
-    #snapBtn:active { transform: scale(0.92); background: rgba(57, 255, 136, 0.25); }
-
-    #rotateBtn {
-      border: 1px solid rgba(245, 185, 33, 0.45);
-      background: rgba(22, 19, 10, 0.92);
-      color: var(--amber);
-    }
-    #rotateBtn:active { transform: scale(0.94); background: rgba(245, 185, 33, 0.22); }
-    #rotateBtn.landscape-on {
-      border-color: var(--neon);
-      color: var(--neon);
-      background: rgba(11, 28, 20, 0.92);
-    }
-
-    #editBtn {
-      border: 1px solid rgba(34, 211, 238, 0.45);
-      background: rgba(10, 22, 28, 0.92);
-      color: var(--teal);
-    }
-    #editBtn:active { transform: scale(0.94); background: rgba(34, 211, 238, 0.2); }
-
+    #snapBtn { border: 1px solid rgba(234, 246, 239, 0.45); background: rgba(18, 24, 28, 0.92); color: var(--ink); }
+    #rotateBtn { border: 1px solid rgba(245, 185, 33, 0.45); background: rgba(22, 19, 10, 0.92); color: var(--amber); }
+    #rotateBtn.landscape-on { border-color: var(--neon); color: var(--neon); background: rgba(11, 28, 20, 0.92); }
+    #editBtn { border: 1px solid rgba(34, 211, 238, 0.45); background: rgba(10, 22, 28, 0.92); color: var(--teal); }
     #fsBtn {
-      padding: 11px 17px;
-      border-radius: 999px;
-      border: 1px solid rgba(57, 255, 136, 0.45);
-      background: rgba(11, 28, 20, 0.92);
-      color: var(--neon);
-      font: 700 13.5px/1 "Segoe UI", system-ui, sans-serif;
-      cursor: pointer;
-      transition: transform 0.12s var(--ease);
+      padding: 11px 17px; border-radius: 999px; border: 1px solid rgba(57, 255, 136, 0.45);
+      background: rgba(11, 28, 20, 0.92); color: var(--neon); font: 700 13.5px/1 "Segoe UI", system-ui, sans-serif; cursor: pointer;
     }
-    #fsBtn:active { transform: scale(0.96); }
 
-    /* Onboarding dark mode + xanh neon / ngọc lam */
+    /* Onboarding & Legal Gate */
     .screen {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      display: none;
-      align-items: center;
-      justify-content: center;
+      position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center;
       padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
       background:
         radial-gradient(540px 260px at 18% 8%, rgba(57, 255, 136, 0.11), transparent 65%),
         radial-gradient(460px 240px at 88% 92%, rgba(34, 211, 238, 0.08), transparent 65%),
         var(--bg);
-      overflow-y: auto;
-      opacity: 0;
-      transform: translate3d(0, 8px, 0);
+      overflow-y: auto; opacity: 0; transform: translate3d(0, 8px, 0);
       transition: opacity 0.16s var(--ease), transform 0.2s var(--ease);
     }
     .screen.active { display: flex; }
     .screen.shown { opacity: 1; transform: translate3d(0, 0, 0); }
 
     .panel {
-      width: 100%;
-      max-width: 560px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(34, 211, 238, 0.06);
-      overflow: hidden;
-      contain: layout style;
+      width: 100%; max-width: 600px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.85); overflow: hidden;
     }
-
-    .accent-bar {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 0.8fr;
-      height: 3px;
-    }
+    .accent-bar { display: grid; grid-template-columns: 1.2fr 1fr 0.8fr; height: 3px; }
     .accent-bar i:nth-child(1) { background: var(--neon); display: block; }
     .accent-bar i:nth-child(2) { background: var(--teal); display: block; }
     .accent-bar i:nth-child(3) { background: #16a34a; display: block; }
 
-    .panel-body {
-      padding: 18px 17px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
+    .panel-body { padding: 18px 17px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .code-pills { display: inline-flex; align-items: center; gap: 6px; }
     .pill {
-      min-width: 26px;
-      height: 24px;
-      padding: 0 6px;
-      border-radius: 6px;
-      display: grid;
-      place-items: center;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      border: 1px solid transparent;
+      min-width: 26px; height: 24px; padding: 0 6px; border-radius: 6px; display: grid; place-items: center;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.4px;
     }
-    .pill.h { background: rgba(57, 255, 136, 0.14); color: var(--neon); border-color: rgba(57, 255, 136, 0.35); }
-    .pill.m { background: rgba(34, 211, 238, 0.12); color: var(--teal); border-color: rgba(34, 211, 238, 0.32); }
-    .pill.n22 { background: rgba(255, 255, 255, 0.06); color: var(--ink); border-color: rgba(255, 255, 255, 0.16); }
-
+    .pill.h { background: rgba(57, 255, 136, 0.14); color: var(--neon); border: 1px solid rgba(57, 255, 136, 0.35); }
+    .pill.m { background: rgba(34, 211, 238, 0.12); color: var(--teal); border: 1px solid rgba(34, 211, 238, 0.32); }
+    .pill.n22 { background: rgba(255, 255, 255, 0.06); color: var(--ink); border: 1px solid rgba(255, 255, 255, 0.16); }
     .step-tag {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px; font-weight: 600; color: var(--muted); padding: 4px 10px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .welcome-title {
-      font-size: clamp(20px, 4.4vw, 25px);
-      line-height: 1.28;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      color: var(--ink);
+    .welcome-title { font-size: clamp(19px, 4.2vw, 24px); line-height: 1.28; font-weight: 700; color: var(--ink); }
+    .welcome-sub { font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+    .policy-box {
+      max-height: 215px; overflow-y: auto; padding: 12px 13px; border-radius: 11px;
+      background: #080c0f; border: 1px solid rgba(34, 211, 238, 0.24);
+      font-size: 12.2px; line-height: 1.52; color: #d5e6de;
+      display: flex; flex-direction: column; gap: 7px;
     }
-    .welcome-sub { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+    .policy-box strong { color: var(--teal); }
+    .policy-box ul { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+
+    .check-list { display: flex; flex-direction: column; gap: 8px; }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12.5px; line-height: 1.4; color: var(--ink); cursor: pointer;
+    }
+    .check-item input { margin-top: 2px; accent-color: var(--neon); flex: 0 0 auto; width: 15px; height: 15px; }
+
+    .gate-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(245, 185, 33, 0.09); border: 1px solid rgba(245, 185, 33, 0.35);
+      font-size: 12.2px; color: #f6dc94;
+    }
+    .gate-banner.accepted {
+      background: rgba(57, 255, 136, 0.09); border-color: rgba(57, 255, 136, 0.38); color: var(--neon);
+    }
+    .link-btn {
+      background: transparent; border: 1px solid rgba(34, 211, 238, 0.45); color: var(--teal);
+      border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    .config-locked { opacity: 0.42; pointer-events: none; filter: grayscale(0.4); }
+
     .welcome-cta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 16px;
-      border-radius: 11px;
-      background: var(--surface-2);
-      border: 1px solid rgba(57, 255, 136, 0.32);
-      color: var(--neon);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 16px; border-radius: 11px; background: var(--surface-2);
+      border: 1px solid rgba(57, 255, 136, 0.32); color: var(--neon); font-size: 14px; font-weight: 600; cursor: pointer;
     }
+    .welcome-cta:disabled { opacity: 0.35; border-color: rgba(255,255,255,0.14); color: var(--muted); cursor: not-allowed; }
 
     .perm-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 15px;
-      border-radius: 11px;
-      border: 1px solid rgba(34, 211, 238, 0.26);
-      background: var(--surface-2);
-      color: var(--ink);
-      font-size: 14px;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.14s var(--ease), border-color 0.14s var(--ease);
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 15px; border-radius: 11px; border: 1px solid rgba(34, 211, 238, 0.26);
+      background: var(--surface-2); color: var(--ink); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
     }
-    .perm-btn.granted {
-      background: rgba(57, 255, 136, 0.1);
-      border-color: rgba(57, 255, 136, 0.55);
-    }
-
+    .perm-btn.granted { background: rgba(57, 255, 136, 0.1); border-color: rgba(57, 255, 136, 0.55); }
     .status-icon {
-      flex: 0 0 27px;
-      height: 27px;
-      border-radius: 7px;
-      display: grid;
-      place-items: center;
-      font-size: 14px;
-      font-weight: 800;
-      background: rgba(251, 113, 133, 0.14);
-      color: var(--err);
-      border: 1px solid rgba(251, 113, 133, 0.32);
+      flex: 0 0 27px; height: 27px; border-radius: 7px; display: grid; place-items: center;
+      font-size: 14px; font-weight: 800; background: rgba(251, 113, 133, 0.14); color: var(--err);
     }
-    .perm-btn.granted .status-icon {
-      background: rgba(57, 255, 136, 0.18);
-      color: var(--neon);
-      border-color: rgba(57, 255, 136, 0.5);
-    }
+    .perm-btn.granted .status-icon { background: rgba(57, 255, 136, 0.18); color: var(--neon); }
 
     .perm-note { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
     .perm-note.ok { color: var(--neon); }
     .perm-note.err { color: var(--err); }
 
     .picker-group { display: flex; flex-direction: column; gap: 6px; }
-    .picker-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-    }
+    .picker-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
     .picker-label { font-weight: 700; color: var(--ink); }
     .picker-sub { color: var(--muted); font-variant-numeric: tabular-nums; }
-
     .chip-row { display: grid; gap: 7px; }
     .chip-row.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .chip-row.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-
     .chip-btn {
-      padding: 9px 7px;
-      border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: var(--surface-2);
-      color: var(--ink);
-      font-size: 12.5px;
-      font-weight: 600;
-      line-height: 1.2;
-      cursor: pointer;
+      padding: 9px 7px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--surface-2); color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
-    .chip-btn.active {
-      background: var(--neon-soft);
-      border-color: var(--neon);
-      color: var(--neon);
-      box-shadow: inset 0 0 0 1px rgba(57, 255, 136, 0.25);
-    }
-    .chip-btn[data-tier="high"].active {
-      background: rgba(34, 211, 238, 0.14);
-      border-color: var(--teal);
-      color: var(--teal);
-      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.25);
-    }
+    .chip-btn.active { background: var(--neon-soft); border-color: var(--neon); color: var(--neon); }
+    .chip-btn[data-tier="high"].active { background: rgba(34, 211, 238, 0.14); border-color: var(--teal); color: var(--teal); }
     .chip-btn:disabled { opacity: 0.28; cursor: not-allowed; }
 
     .zoom-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 9px;
-      border: 1px solid rgba(34, 211, 238, 0.22);
-      background: var(--surface-2);
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;
+      border: 1px solid rgba(34, 211, 238, 0.22); background: var(--surface-2);
     }
-    #zoomRange {
-      flex: 1;
-      accent-color: var(--teal);
-      height: 5px;
-      cursor: pointer;
-    }
+    #zoomRange { flex: 1; accent-color: var(--teal); height: 5px; cursor: pointer; }
     #zoomResetBtn {
-      padding: 5px 9px;
-      border-radius: 7px;
-      border: 1px solid rgba(57, 255, 136, 0.35);
-      background: rgba(57, 255, 136, 0.12);
-      color: var(--neon);
-      font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-      cursor: pointer;
+      padding: 5px 9px; border-radius: 7px; border: 1px solid rgba(57, 255, 136, 0.35);
+      background: rgba(57, 255, 136, 0.12); color: var(--neon); font: 700 11px/1 ui-monospace, monospace; cursor: pointer;
     }
 
     .fps-lock-box {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      background: #080b0d;
-      color: #53615b;
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      text-align: center;
-      user-select: none;
-      cursor: not-allowed;
+      width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.06);
+      background: #080b0d; color: #53615b; font-size: 12.5px; font-weight: 700; text-align: center; user-select: none;
     }
 
     .finish-btn {
-      width: 100%;
-      padding: 13px 18px;
-      border-radius: 11px;
-      border: 1px solid rgba(57, 255, 136, 0.65);
-      background: linear-gradient(180deg, #39ff88, #16a34a);
-      color: #051109;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 10px 24px -10px var(--neon-glow);
+      width: 100%; padding: 13px 18px; border-radius: 11px; border: 1px solid rgba(57, 255, 136, 0.65);
+      background: linear-gradient(180deg, #39ff88, #16a34a); color: #051109; font-size: 15px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 10px 24px -10px var(--neon-glow);
     }
     .finish-btn:disabled { opacity: 0.3; box-shadow: none; cursor: not-allowed; }
 
-    #errWrap {
-      position: fixed;
-      inset: 16px;
-      color: #fff;
-      font: 14px/1.45 monospace;
-      display: none;
-      z-index: 30;
-    }
+    #errWrap { position: fixed; inset: 16px; color: #fff; font: 14px/1.45 monospace; display: none; z-index: 30; }
     #retryBtn {
-      margin-top: 12px;
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: 1px solid var(--neon);
-      background: var(--surface);
-      color: var(--neon);
-      font: 600 13px/1 sans-serif;
-      cursor: pointer;
+      margin-top: 12px; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--neon);
+      background: var(--surface); color: var(--neon); font: 600 13px/1 sans-serif; cursor: pointer;
     }
   </style>
 </head>
@@ -666,13 +399,13 @@
   <svg width="0" height="0" style="position:fixed;pointer-events:none;" aria-hidden="true">
     <defs>
       <filter id="camCrisp">
-        <feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix="0 -0.25 0 -0.25 2 -0.25 0 -0.25 0" />
+        <feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix="0 -0.18 0 -0.18 1.72 -0.18 0 -0.18 0" />
       </filter>
     </defs>
   </svg>
 
-  <!-- Bước 1 -->
-  <section id="stepWelcome" class="screen active shown" aria-label="Giới thiệu">
+  <!-- Bước 1: Điều khoản & Chính sách bắt buộc khi vào trang -->
+  <section id="stepWelcome" class="screen active shown" aria-label="Điều khoản sử dụng và chính sách">
     <div class="panel">
       <div class="accent-bar"><i></i><i></i><i></i></div>
       <div class="panel-body">
@@ -682,20 +415,44 @@
             <span class="pill m">M</span>
             <span class="pill n22">22</span>
           </div>
-          <span class="step-tag">Bước 1 / 2</span>
+          <span class="step-tag">Bước 1 / 2 · Điều khoản</span>
         </div>
-        <h1 class="welcome-title">Đây là trang web truy cập camera sau của điện thoại</h1>
-        <p class="welcome-sub">Xem trước camera sau gọn nhẹ, cấp quyền camera, chọn cấu hình an toàn theo máy.</p>
-        <button id="nextStepBtn" class="welcome-cta" type="button">
-          <span>Click vào màn hình để tới bước tiếp theo</span>
+
+        <h1 class="welcome-title">Điều khoản sử dụng & Chính sách quyền riêng tư — Clean Cam</h1>
+        <p class="welcome-sub">Đây là công cụ xem trước & chụp ảnh camera cục bộ trên trình duyệt. Bạn phải đọc và đồng ý đầy đủ trước khi mở phần cấu hình độ phân giải hoặc điều chỉnh thông số.</p>
+
+        <div class="policy-box" tabindex="0">
+          <div><strong>1. Trang web đang dùng gì?</strong> Web sử dụng <code>getUserMedia</code> để đọc luồng camera trực tiếp trên thiết bị của bạn, CSS/Canvas để chỉnh độ phân giải hiển thị, zoom, phơi sáng/tone và xuất file PNG về máy. Không có máy chủ lưu trữ video, không ghi âm (<code>audio: false</code>), không thu thập định vị GPS hay gửi ảnh lên mạng.</div>
+          <div><strong>2. Mục đích & Giới hạn trách nhiệm:</strong> Trang chỉ cung cấp giao diện camera thông thường. Nhà phát triển không giám sát, không lưu trữ và không chịu trách nhiệm pháp lý hay dân sự đối với hành vi quay phim, chụp ảnh, ghi hình lén, xâm phạm đời tư hoặc phát tán trái phép do người dùng tự thực hiện.</div>
+          <div><strong>3. Nghĩa vụ tuân thủ pháp luật:</strong> Người dùng cam kết chỉ sử dụng tại khu vực/đối tượng hợp pháp, xin phép khi cần thiết theo quy định pháp luật hiện hành (bao gồm quy định về dữ liệu cá nhân & quyền riêng tư), và tự chịu hoàn toàn trách nhiệm nếu vi phạm.</div>
+          <div><strong>4. Lưu trữ cục bộ:</strong> Trình duyệt chỉ lưu cấu hình giao diện và mốc thời gian bạn chấp thuận điều khoản vào <code>localStorage</code> trên máy bạn.</div>
+        </div>
+
+        <div class="check-list">
+          <label class="check-item">
+            <input id="chkPurpose" type="checkbox" />
+            <span>Tôi hiểu web chỉ là công cụ camera cục bộ, không lưu ảnh/video trên máy chủ của người tạo.</span>
+          </label>
+          <label class="check-item">
+            <input id="chkLaw" type="checkbox" />
+            <span>Tôi cam kết sử dụng hợp pháp, không quay lén/xâm phạm quyền riêng tư và tự chịu trách nhiệm pháp lý.</span>
+          </label>
+          <label class="check-item">
+            <input id="chkConsentGate" type="checkbox" />
+            <span>Tôi đồng ý với toàn bộ điều khoản trước khi mở khu vực chỉnh độ phân giải và thông số.</span>
+          </label>
+        </div>
+
+        <button id="nextStepBtn" class="welcome-cta" type="button" disabled>
+          <span>Tôi đồng ý — Mở bước cấu hình & độ phân giải</span>
           <span aria-hidden="true">→</span>
         </button>
       </div>
     </div>
   </section>
 
-  <!-- Bước 2 -->
-  <section id="stepPerm" class="screen" aria-label="Cấp quyền camera">
+  <!-- Bước 2: Cổng xác nhận + Cấp quyền + Chỉnh độ phân giải -->
+  <section id="stepPerm" class="screen" aria-label="Xác nhận và cấu hình camera">
     <div class="panel">
       <div class="accent-bar"><i></i><i></i><i></i></div>
       <div class="panel-body">
@@ -705,58 +462,65 @@
             <span class="pill m">M</span>
             <span class="pill n22">22</span>
           </div>
-          <span class="step-tag">Bước 2 / 2</span>
+          <span class="step-tag">Bước 2 / 2 · Cấu hình</span>
         </div>
 
-        <button id="reqCamBtn" class="perm-btn" type="button">
-          <span>Yêu cầu truy cập camera sau</span>
-          <span id="camIcon" class="status-icon" aria-hidden="true">✕</span>
-        </button>
-
-        <div id="permNote" class="perm-note">Trạng thái: Chưa cấp quyền camera sau.</div>
-
-        <div class="picker-group">
-          <div class="picker-head">
-            <span class="picker-label">Cấu hình máy</span>
-            <span id="tierNote" class="picker-sub">An toàn · tối đa 1080p</span>
-          </div>
-          <div id="tierGroup" class="chip-row cols-2" role="group" aria-label="Cấu hình máy">
-            <button class="chip-btn active" type="button" data-tier="mid">Máy trung bình</button>
-            <button class="chip-btn" type="button" data-tier="high">Máy mạnh (4K)</button>
-          </div>
+        <div id="gateBanner" class="gate-banner">
+          <span id="gateStatusText">Chưa xác nhận điều khoản trước khi chỉnh độ phân giải.</span>
+          <button id="reopenTermsBtn" class="link-btn" type="button">Xem lại điều khoản</button>
         </div>
 
-        <div class="picker-group">
-          <div class="picker-head">
-            <span class="picker-label">Độ phân giải</span>
-          </div>
-          <div id="resGroup" class="chip-row cols-4" role="group" aria-label="Độ phân giải">
-            <button class="chip-btn" type="button" data-w="854" data-h="480" data-label="480p" data-tier-min="mid">480p</button>
-            <button class="chip-btn active" type="button" data-w="1280" data-h="720" data-label="720p" data-tier-min="mid">720p</button>
-            <button class="chip-btn" type="button" data-w="1920" data-h="1080" data-label="1080p" data-tier-min="mid">1080p</button>
-            <button class="chip-btn" type="button" data-w="3840" data-h="2160" data-label="4K" data-tier-min="high" disabled>4K</button>
+        <div id="configLockWrap" class="config-locked">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <button id="reqCamBtn" class="perm-btn" type="button">
+              <span>Yêu cầu truy cập camera sau</span>
+              <span id="camIcon" class="status-icon" aria-hidden="true">✕</span>
+            </button>
+
+            <div id="permNote" class="perm-note">Trạng thái: Chưa cấp quyền camera sau.</div>
+
+            <div class="picker-group">
+              <div class="picker-head">
+                <span class="picker-label">Cấu hình máy</span>
+                <span id="tierNote" class="picker-sub">An toàn · tối đa 1080p</span>
+              </div>
+              <div id="tierGroup" class="chip-row cols-2" role="group" aria-label="Cấu hình máy">
+                <button class="chip-btn active" type="button" data-tier="mid">Máy trung bình</button>
+                <button class="chip-btn" type="button" data-tier="high">Máy mạnh (4K)</button>
+              </div>
+            </div>
+
+            <div class="picker-group">
+              <div class="picker-head">
+                <span class="picker-label">Độ phân giải</span>
+              </div>
+              <div id="resGroup" class="chip-row cols-4" role="group" aria-label="Độ phân giải">
+                <button class="chip-btn" type="button" data-w="854" data-h="480" data-label="480p" data-tier-min="mid">480p</button>
+                <button class="chip-btn active" type="button" data-w="1280" data-h="720" data-label="720p" data-tier-min="mid">720p</button>
+                <button class="chip-btn" type="button" data-w="1920" data-h="1080" data-label="1080p" data-tier-min="mid">1080p</button>
+                <button class="chip-btn" type="button" data-w="3840" data-h="2160" data-label="4K" data-tier-min="high" disabled>4K</button>
+              </div>
+            </div>
+
+            <div class="picker-group">
+              <div class="picker-head">
+                <span class="picker-label">Zoom (pixel)</span>
+                <span id="zoomValue" class="picker-sub">1.0x</span>
+              </div>
+              <div class="zoom-box">
+                <input id="zoomRange" type="range" min="1" max="4" step="0.1" value="1" aria-label="Zoom pixel" />
+                <button id="zoomResetBtn" type="button">1.0x</button>
+              </div>
+            </div>
+
+            <div class="picker-group">
+              <div class="picker-head"><span class="picker-label">FPS</span></div>
+              <div class="fps-lock-box" aria-disabled="true">Lock 30FPS</div>
+            </div>
+
+            <button id="finishBtn" class="finish-btn" type="button" disabled>Finish</button>
           </div>
         </div>
-
-        <div class="picker-group">
-          <div class="picker-head">
-            <span class="picker-label">Zoom (pixel)</span>
-            <span id="zoomValue" class="picker-sub">1.0x</span>
-          </div>
-          <div class="zoom-box">
-            <input id="zoomRange" type="range" min="1" max="4" step="0.1" value="1" aria-label="Zoom pixel" />
-            <button id="zoomResetBtn" type="button">1.0x</button>
-          </div>
-        </div>
-
-        <div class="picker-group">
-          <div class="picker-head">
-            <span class="picker-label">FPS</span>
-          </div>
-          <div class="fps-lock-box" aria-disabled="true">Lock 30FPS</div>
-        </div>
-
-        <button id="finishBtn" class="finish-btn" type="button" disabled>Finish</button>
       </div>
     </div>
   </section>
@@ -767,10 +531,13 @@
     <div id="lensVignette" aria-hidden="true"></div>
     <div id="grainLayer" aria-hidden="true"></div>
     <div id="focusReticle" aria-hidden="true"></div>
-    <div id="fpsHud">--</div>
+
+    <div id="telemetryHud">
+      <div id="fpsHud">--</div>
+      <div id="resHud">--×--</div>
+    </div>
     <div id="rotToast" role="status" aria-live="polite"></div>
 
-    <!-- Thanh chỉnh kiểu Samsung Pro (ISO, SPEED, EV, FOCUS - không WB, không Zoom) -->
     <div id="proBarWrap" class="dock-sync">
       <div id="proSliderDrawer" role="region" aria-label="Thanh điều chỉnh thông số">
         <div class="drawer-top">
@@ -798,45 +565,29 @@
       </div>
 
       <div id="proPillBar" role="group" aria-label="Thông số camera chuyên nghiệp">
-        <button class="pro-pill" type="button" data-param="iso">
-          <span class="k">ISO</span>
-          <span class="v" id="valIso">AUTO</span>
-        </button>
-        <button class="pro-pill" type="button" data-param="speed">
-          <span class="k">SPEED</span>
-          <span class="v" id="valSpeed">AUTO</span>
-        </button>
-        <button class="pro-pill" type="button" data-param="ev">
-          <span class="k">EV</span>
-          <span class="v" id="valEv">±0.0</span>
-        </button>
-        <button class="pro-pill" type="button" data-param="focus">
-          <span class="k">FOCUS</span>
-          <span class="v" id="valFocus">AF</span>
-        </button>
+        <button class="pro-pill" type="button" data-param="iso"><span class="k">ISO</span><span class="v" id="valIso">AUTO</span></button>
+        <button class="pro-pill" type="button" data-param="speed"><span class="k">SPEED</span><span class="v" id="valSpeed">AUTO</span></button>
+        <button class="pro-pill" type="button" data-param="ev"><span class="k">EV</span><span class="v" id="valEv">±0.0</span></button>
+        <button class="pro-pill" type="button" data-param="focus"><span class="k">FOCUS</span><span class="v" id="valFocus">AF</span></button>
       </div>
     </div>
 
     <div id="dockControls" class="dock-sync">
       <button id="snapBtn" class="dock-icon-btn" type="button" title="Chụp ảnh PNG" aria-label="Chụp ảnh PNG">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="7.5" />
-          <circle cx="12" cy="12" r="3" fill="currentColor" />
+          <circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="3" fill="currentColor" />
         </svg>
       </button>
       <button id="rotateBtn" class="dock-icon-btn" type="button" title="Khóa xoay ngang / dọc" aria-label="Khóa xoay ngang hoặc dọc">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M16.5 4.2A8.5 8.5 0 0 1 20.5 11" />
-          <path d="M21.6 9.3 20.5 11.4l-2.1-1.1" />
-          <path d="M7.5 19.8A8.5 8.5 0 0 1 3.5 13" />
-          <path d="M2.4 14.7 3.5 12.6l2.1 1.1" />
+          <path d="M16.5 4.2A8.5 8.5 0 0 1 20.5 11" /><path d="M21.6 9.3 20.5 11.4l-2.1-1.1" />
+          <path d="M7.5 19.8A8.5 8.5 0 0 1 3.5 13" /><path d="M2.4 14.7 3.5 12.6l2.1 1.1" />
           <rect x="9.3" y="8.2" width="5.4" height="7.6" rx="1.2" transform="rotate(-38 12 12)" />
         </svg>
       </button>
       <button id="editBtn" class="dock-icon-btn" type="button" title="Chỉnh lại cấu hình" aria-label="Chỉnh lại cấu hình">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 20h9" />
-          <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+          <path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
         </svg>
       </button>
       <button id="fsBtn" type="button">Full màn hình</button>
@@ -849,39 +600,22 @@
   </main>
 
   <script>
-    /* Gắn favicon + apple-touch-icon SVG ngay trong 1 file index.html */
     (() => {
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
         <circle cx="256" cy="256" r="244" fill="#0b1012" stroke="#39ff88" stroke-width="16"/>
-        <circle cx="256" cy="256" r="218" fill="none" stroke="#22d3ee" stroke-width="6" stroke-dasharray="220 90" opacity="0.7"/>
-        <rect x="92" y="168" width="328" height="196" rx="28" fill="#2c3337" stroke="#070a0c" stroke-width="10"/>
-        <rect x="92" y="138" width="328" height="72" rx="20" fill="#cfd6dc"/>
-        <rect x="128" y="114" width="46" height="28" rx="6" fill="#9aa5ad"/>
-        <rect x="188" y="122" width="66" height="20" rx="5" fill="#7c878f"/>
-        <circle cx="222" cy="174" r="18" fill="#e11d48"/>
-        <rect x="132" y="164" width="46" height="24" rx="5" fill="#182024"/>
-        <rect x="330" y="158" width="62" height="36" rx="6" fill="#132c28" stroke="#39ff88" stroke-width="3"/>
-        <circle cx="256" cy="274" r="88" fill="#10171a" stroke="#39ff88" stroke-width="12"/>
-        <circle cx="256" cy="274" r="54" fill="#070a0c" stroke="#22d3ee" stroke-width="6"/>
-        <circle cx="238" cy="256" r="14" fill="#39ff88" opacity="0.85"/>
-        <path d="M112 184h58l22 18" fill="none" stroke="#39ff88" stroke-width="6" stroke-linecap="round"/>
-        <path d="M400 184h-54l-20 18" fill="none" stroke="#39ff88" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="256" cy="256" r="88" fill="#10171a" stroke="#39ff88" stroke-width="12"/>
+        <circle cx="256" cy="256" r="54" fill="#070a0c" stroke="#22d3ee" stroke-width="6"/>
       </svg>`;
       const uri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-      const fav = document.getElementById('faviconSvg');
-      const apple = document.getElementById('appleIconLink');
-      if (fav) fav.href = uri;
-      if (apple) apple.href = uri;
+      document.getElementById('faviconSvg').href = uri;
+      document.getElementById('appleIconLink').href = uri;
     })();
 
-    const STORAGE_KEY = 'cleancam_neon_v9';
+    const STORAGE_KEY = 'cleancam_neon_v11_legal';
+    const TERMS_VERSION = '2026-12-v1';
     const TARGET_FPS_CAP = 45;
 
-    const ISO_STEPS = [
-      0, 50, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640,
-      800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400
-    ];
-
+    const ISO_STEPS = [0, 50, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400];
     const SPEED_STEPS = [
       { label: 'AUTO', sec: null, evShift: 0 },
       { label: '1/8000', sec: 1 / 8000, evShift: -2.2 },
@@ -897,16 +631,23 @@
     ];
 
     const stepWelcome = document.getElementById('stepWelcome');
-    const nextStepBtn = document.getElementById('nextStepBtn');
     const stepPerm = document.getElementById('stepPerm');
     const camStage = document.getElementById('camStage');
+
+    const chkPurpose = document.getElementById('chkPurpose');
+    const chkLaw = document.getElementById('chkLaw');
+    const chkConsentGate = document.getElementById('chkConsentGate');
+    const nextStepBtn = document.getElementById('nextStepBtn');
+    const reopenTermsBtn = document.getElementById('reopenTermsBtn');
+    const gateBanner = document.getElementById('gateBanner');
+    const gateStatusText = document.getElementById('gateStatusText');
+    const configLockWrap = document.getElementById('configLockWrap');
 
     const reqCamBtn = document.getElementById('reqCamBtn');
     const camIcon = document.getElementById('camIcon');
     const permNote = document.getElementById('permNote');
     const finishBtn = document.getElementById('finishBtn');
     const tierNote = document.getElementById('tierNote');
-
     const tierButtons = [...document.querySelectorAll('#tierGroup .chip-btn')];
     const resButtons = [...document.querySelectorAll('#resGroup .chip-btn')];
     const zoomRange = document.getElementById('zoomRange');
@@ -916,6 +657,7 @@
     const video = document.getElementById('cam');
     const focusReticle = document.getElementById('focusReticle');
     const fpsHud = document.getElementById('fpsHud');
+    const resHud = document.getElementById('resHud');
     const rotToast = document.getElementById('rotToast');
     const dockControls = document.getElementById('dockControls');
     const proBarWrap = document.getElementById('proBarWrap');
@@ -934,7 +676,6 @@
     const valSpeed = document.getElementById('valSpeed');
     const valEv = document.getElementById('valEv');
     const valFocus = document.getElementById('valFocus');
-
     const snapBtn = document.getElementById('snapBtn');
     const rotateBtn = document.getElementById('rotateBtn');
     const editBtn = document.getElementById('editBtn');
@@ -942,113 +683,25 @@
     const errWrap = document.getElementById('errWrap');
     const errText = document.getElementById('errText');
     const retryBtn = document.getElementById('retryBtn');
+
     const params = new URLSearchParams(location.search);
     const isMirrored = params.get('mirror') === '1';
-    const sharpEnabled = params.get('sharp') !== '0';
-
+    const sharpEnabled = params.get('sharp') === '1';
     document.documentElement.style.setProperty('--cam-mirror', isMirrored ? '-1' : '1');
     if (sharpEnabled) video.classList.add('sharp-filter');
 
-    /* Âm thanh click kiểu Minecraft */
-    const SFX = (() => {
-      let ctx = null, noiseBuf = null;
-      function ensureCtx() {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return null;
-        try {
-          if (!ctx) ctx = new AudioCtx();
-          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-          if (!noiseBuf) {
-            const len = Math.floor(ctx.sampleRate * 0.05);
-            noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
-            const data = noiseBuf.getChannelData(0);
-            for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.24));
-          }
-          return ctx;
-        } catch (_) { return null; }
-      }
-      function mcClick(pitchMul = 1) {
-        const c = ensureCtx();
-        if (!c) return;
-        const t = c.currentTime;
-        const noise = c.createBufferSource();
-        noise.buffer = noiseBuf;
-        const bp = c.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(1480 * pitchMul, t);
-        bp.Q.setValueAtTime(2.6, t);
-        const nGain = c.createGain();
-        nGain.gain.setValueAtTime(0.18, t);
-        nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
-        noise.connect(bp).connect(nGain).connect(c.destination);
-        noise.start(t); noise.stop(t + 0.03);
-
-        const osc = c.createOscillator();
-        const oGain = c.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(520 * pitchMul, t);
-        osc.frequency.exponentialRampToValueAtTime(190 * pitchMul, t + 0.022);
-        oGain.gain.setValueAtTime(0.08, t);
-        oGain.gain.exponentialRampToValueAtTime(0.001, t + 0.024);
-        osc.connect(oGain).connect(c.destination);
-        osc.start(t); osc.stop(t + 0.026);
-      }
-      function step() { mcClick(1.12); }
-      function ok() {
-        const c = ensureCtx();
-        if (!c) return;
-        mcClick(1.25);
-        const t = c.currentTime + 0.04;
-        const osc = c.createOscillator();
-        const g = c.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(660, t);
-        osc.frequency.setValueAtTime(920, t + 0.055);
-        g.gain.setValueAtTime(0.07, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-        osc.connect(g).connect(c.destination);
-        osc.start(t); osc.stop(t + 0.16);
-      }
-      function err() {
-        const c = ensureCtx();
-        if (!c) return;
-        const t = c.currentTime;
-        const osc = c.createOscillator();
-        const g = c.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(210, t);
-        osc.frequency.linearRampToValueAtTime(140, t + 0.13);
-        g.gain.setValueAtTime(0.05, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-        osc.connect(g).connect(c.destination);
-        osc.start(t); osc.stop(t + 0.15);
-      }
-      function dispose() {
-        if (ctx) { ctx.close().catch(() => {}); ctx = null; noiseBuf = null; }
-      }
-      return { mcClick, step, ok, err, dispose };
-    })();
-
+    let termsAcceptedAt = null;
     let selectedTier = 'mid';
     let selectedRes = { w: 1280, h: 720, label: '720p' };
     let zoomLevel = 1.0;
     let hwZoomApplied = 1.0;
     let preferredOrientation = 'portrait';
-
-    const proState = {
-      isoIdx: 0,
-      speedIdx: 0,
-      ev: 0,
-      focusMode: 'auto',
-      focusDist: 0.50,
-      hdrTone: true
-    };
+    const proState = { isoIdx: 0, speedIdx: 0, ev: 0, focusMode: 'auto', focusDist: 0.50, hdrTone: false };
     let activeProParam = null;
     let isDraggingSlider = false;
     let pendingConstraintTimer = null;
     let styleRafPending = false;
     let lastStyleKey = '';
-
     let hasCamPerm = false;
     let activeStream = null;
     let currentKey = '';
@@ -1062,12 +715,103 @@
     let fpsActive = false;
 
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const allTermsChecked = () => chkPurpose.checked && chkLaw.checked && chkConsentGate.checked;
+
+    function syncTermsGateUI() {
+      const ok = allTermsChecked() && Boolean(termsAcceptedAt);
+      nextStepBtn.disabled = !allTermsChecked();
+      configLockWrap.classList.toggle('config-locked', !ok);
+      gateBanner.classList.toggle('accepted', ok);
+      gateStatusText.textContent = ok
+        ? `Đã đồng ý điều khoản (${TERMS_VERSION}) lúc ${new Date(termsAcceptedAt).toLocaleString('vi-VN')}.`
+        : 'Chưa xác nhận điều khoản trước khi chỉnh độ phân giải.';
+      if (!ok) {
+        finishBtn.disabled = true;
+      } else {
+        finishBtn.disabled = !hasCamPerm;
+      }
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          termsVersion: TERMS_VERSION,
+          termsAcceptedAt,
+          tier: selectedTier,
+          res: selectedRes,
+          zoom: zoomLevel,
+          orientation: preferredOrientation,
+          pro: proState
+        }));
+      } catch (_) {}
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!raw) return;
+        if (raw.termsVersion === TERMS_VERSION && raw.termsAcceptedAt) {
+          termsAcceptedAt = raw.termsAcceptedAt;
+          chkPurpose.checked = true;
+          chkLaw.checked = true;
+          chkConsentGate.checked = true;
+        }
+        if (raw.tier === 'high' || raw.tier === 'mid') selectedTier = raw.tier;
+        if (raw.res?.w && raw.res?.h && raw.res?.label) selectedRes = raw.res;
+        if (typeof raw.zoom === 'number') zoomLevel = Math.max(1, Math.min(4, Number(raw.zoom.toFixed(1))));
+        if (raw.orientation === 'landscape' || raw.orientation === 'portrait') preferredOrientation = raw.orientation;
+        if (raw.pro && typeof raw.pro === 'object') {
+          if (Number.isInteger(raw.pro.isoIdx)) proState.isoIdx = raw.pro.isoIdx;
+          if (Number.isInteger(raw.pro.speedIdx)) proState.speedIdx = raw.pro.speedIdx;
+          if (typeof raw.pro.ev === 'number') proState.ev = Math.max(-2, Math.min(2, Number(raw.pro.ev.toFixed(1))));
+          if (raw.pro.focusMode === 'auto' || raw.pro.focusMode === 'manual') proState.focusMode = raw.pro.focusMode;
+          if (typeof raw.pro.focusDist === 'number') proState.focusDist = Math.max(0, Math.min(1, raw.pro.focusDist));
+          if (typeof raw.pro.hdrTone === 'boolean') proState.hdrTone = raw.pro.hdrTone;
+        }
+      } catch (_) {}
+    }
+
+    [chkPurpose, chkLaw, chkConsentGate].forEach(el => {
+      el.addEventListener('change', () => {
+        if (!allTermsChecked()) termsAcceptedAt = null;
+        syncTermsGateUI();
+      });
+    });
+
+    function switchScreen(hideEl, showEl) {
+      hideEl.classList.remove('shown');
+      setTimeout(() => {
+        hideEl.classList.remove('active');
+        showEl.classList.add('active');
+        requestAnimationFrame(() => showEl.classList.add('shown'));
+      }, 85);
+    }
+
+    nextStepBtn.addEventListener('click', () => {
+      if (!allTermsChecked()) return;
+      termsAcceptedAt = Date.now();
+      savePrefs();
+      syncTermsGateUI();
+      switchScreen(stepWelcome, stepPerm);
+    });
+
+    reopenTermsBtn.addEventListener('click', () => {
+      switchScreen(stepPerm, stepWelcome);
+    });
 
     function showToast(msg) {
       rotToast.textContent = msg;
       rotToast.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => rotToast.classList.remove('show'), 2600);
+      toastTimer = setTimeout(() => rotToast.classList.remove('show'), 2800);
+    }
+
+    function updateResolutionHud() {
+      const vt = activeStream?.getVideoTracks?.()[0];
+      const st = vt?.getSettings ? vt.getSettings() : {};
+      const w = st.width || video.videoWidth || 0;
+      const h = st.height || video.videoHeight || 0;
+      resHud.textContent = (w && h) ? `${w}×${h}` : '--×--';
     }
 
     function isLandscapeNow() {
@@ -1083,105 +827,10 @@
       rotateBtn.title = land ? 'Đang ngang · bấm để xoay dọc' : 'Đang dọc · bấm để xoay ngang';
     }
 
-    async function ensureFullscreenForLock() {
-      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      if (isFs) return true;
-      try {
-        const el = document.documentElement;
-        if (el.requestFullscreen) await el.requestFullscreen();
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-        syncFsLabel();
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    async function requestOrientationToggle() {
-      SFX.mcClick(1.12);
-      const target = isLandscapeNow() ? 'portrait' : 'landscape';
-      preferredOrientation = target;
-      savePrefs();
-
-      const lockApi = screen.orientation?.lock;
-      if (typeof lockApi !== 'function') {
-        showToast('Trình duyệt không hỗ trợ khóa xoay — hãy bật Tự xoay trên máy.');
-        showDockAndHideAfter3s();
-        return;
-      }
-
-      try {
-        await lockApi.call(screen.orientation, target);
-        syncOrientationBadge();
-        showToast(target === 'landscape' ? 'Đã khóa xoay ngang.' : 'Đã khóa xoay dọc.');
-      } catch (_) {
-        const gotFs = await ensureFullscreenForLock();
-        if (gotFs) {
-          try {
-            await lockApi.call(screen.orientation, target);
-            syncOrientationBadge();
-            showToast(target === 'landscape' ? 'Đã khóa xoay ngang.' : 'Đã khóa xoay dọc.');
-            showDockAndHideAfter3s();
-            return;
-          } catch (_) {}
-        }
-        showToast('Máy/trình duyệt chặn khóa xoay tự động — hãy lật điện thoại hoặc bật Tự xoay.');
-      }
-      showDockAndHideAfter3s();
-    }
-
-    function savePrefs() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          tier: selectedTier,
-          res: selectedRes,
-          zoom: zoomLevel,
-          orientation: preferredOrientation,
-          pro: proState
-        }));
-      } catch (_) {}
-    }
-
-    function loadPrefs() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (!raw) return;
-        if (raw.tier === 'high' || raw.tier === 'mid') selectedTier = raw.tier;
-        if (raw.res?.w && raw.res?.h && raw.res?.label) selectedRes = raw.res;
-        if (typeof raw.zoom === 'number') zoomLevel = Math.max(1, Math.min(4, Number(raw.zoom.toFixed(1))));
-        if (raw.orientation === 'landscape' || raw.orientation === 'portrait') preferredOrientation = raw.orientation;
-        if (raw.pro && typeof raw.pro === 'object') {
-          if (Number.isInteger(raw.pro.isoIdx) && raw.pro.isoIdx >= 0 && raw.pro.isoIdx < ISO_STEPS.length) proState.isoIdx = raw.pro.isoIdx;
-          if (Number.isInteger(raw.pro.speedIdx) && raw.pro.speedIdx >= 0 && raw.pro.speedIdx < SPEED_STEPS.length) proState.speedIdx = raw.pro.speedIdx;
-          if (typeof raw.pro.ev === 'number') proState.ev = Math.max(-2, Math.min(2, Number(raw.pro.ev.toFixed(1))));
-          if (raw.pro.focusMode === 'auto' || raw.pro.focusMode === 'manual') proState.focusMode = raw.pro.focusMode;
-          if (typeof raw.pro.focusDist === 'number') proState.focusDist = Math.max(0, Math.min(1, raw.pro.focusDist));
-          if (typeof raw.pro.hdrTone === 'boolean') proState.hdrTone = raw.pro.hdrTone;
-        }
-      } catch (_) {}
-    }
-
-    function syncZoomUI() {
-      zoomRange.value = zoomLevel.toFixed(1);
-      zoomValue.textContent = `${zoomLevel.toFixed(1)}x`;
-      scheduleStyleFlush();
-      clearTimeout(pendingConstraintTimer);
-      pendingConstraintTimer = setTimeout(() => { applyProConstraintsToTrack(); }, 70);
-    }
-
-    function switchScreen(hideEl, showEl) {
-      hideEl.classList.remove('shown');
-      setTimeout(() => {
-        hideEl.classList.remove('active');
-        showEl.classList.add('active');
-        requestAnimationFrame(() => showEl.classList.add('shown'));
-      }, 85);
-    }
-
     function syncPermUI() {
       reqCamBtn.classList.toggle('granted', hasCamPerm);
       camIcon.textContent = hasCamPerm ? '✓' : '✕';
-      finishBtn.disabled = !hasCamPerm;
+      syncTermsGateUI();
     }
 
     function setNote(text, type = '') {
@@ -1199,198 +848,36 @@
       const isHigh = tier === 'high';
       tierButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.tier === tier));
       tierNote.textContent = isHigh ? 'Mở khóa 4K' : 'An toàn · tối đa 1080p';
-
       resButtons.forEach(btn => {
         const disabled = !isHigh && btn.dataset.tierMin === 'high';
         btn.disabled = disabled;
-        if (disabled && selectedRes.label === btn.dataset.label) {
-          selectedRes = { w: 1920, h: 1080, label: '1080p' };
-        }
+        if (disabled && selectedRes.label === btn.dataset.label) selectedRes = { w: 1920, h: 1080, label: '1080p' };
       });
-
       syncResUI();
       savePrefs();
     }
 
-    tierButtons.forEach(btn => btn.addEventListener('click', () => {
-      SFX.mcClick(btn.dataset.tier === 'high' ? 1.15 : 0.96);
-      applyTierLimits(btn.dataset.tier);
-    }));
-
+    tierButtons.forEach(btn => btn.addEventListener('click', () => applyTierLimits(btn.dataset.tier)));
     resButtons.forEach(btn => btn.addEventListener('click', () => {
       if (btn.disabled) return;
-      SFX.mcClick(1.04);
       selectedRes = { w: Number(btn.dataset.w), h: Number(btn.dataset.h), label: btn.dataset.label };
       syncResUI();
       savePrefs();
     }));
 
-    zoomRange.addEventListener('input', () => {
-      zoomLevel = Number(Number(zoomRange.value).toFixed(1));
-      syncZoomUI();
-    });
-    zoomRange.addEventListener('change', savePrefs);
-    zoomResetBtn.addEventListener('click', () => {
-      SFX.mcClick(1.1);
-      zoomLevel = 1.0;
-      syncZoomUI();
-      savePrefs();
-    });
-
-    /* Đỏ = lag (<28), Vàng = trung (28-44), Trắng = cao/bình thường (>=45) */
-    function setFpsValue(fps) {
-      fpsHud.textContent = String(fps);
-      fpsHud.style.color = fps >= 45 ? '#ffffff' : (fps >= 28 ? '#fbbf24' : '#fb7185');
-    }
-
-    function stopFpsCounter() {
-      fpsActive = false;
-      if (fpsRafId !== null) { cancelAnimationFrame(fpsRafId); fpsRafId = null; }
-      if (fpsRvfcId !== null && typeof video.cancelVideoFrameCallback === 'function') {
-        video.cancelVideoFrameCallback(fpsRvfcId);
-        fpsRvfcId = null;
-      }
-      fpsHud.textContent = '--';
-      fpsHud.style.color = '#ffffff';
-    }
-
-    function startFpsCounter() {
-      stopFpsCounter();
-      fpsActive = true;
-      if (typeof video.requestVideoFrameCallback === 'function') {
-        let frames = 0, lastTime = performance.now(), lastMediaTime = null;
-        const onFrame = (now, metadata) => {
-          if (!fpsActive) return;
-          if (metadata?.mediaTime !== lastMediaTime) { frames++; lastMediaTime = metadata?.mediaTime; }
-          const elapsed = now - lastTime;
-          if (elapsed >= 450) {
-            setFpsValue(Math.round((frames * 1000) / elapsed));
-            frames = 0; lastTime = now;
-          }
-          fpsRvfcId = video.requestVideoFrameCallback(onFrame);
-        };
-        fpsRvfcId = video.requestVideoFrameCallback(onFrame);
-        return;
-      }
-      let frames = 0, lastTime = performance.now();
-      const loop = (now) => {
-        if (!fpsActive) return;
-        frames++;
-        const elapsed = now - lastTime;
-        if (elapsed >= 450) {
-          setFpsValue(Math.round((frames * 1000) / elapsed));
-          frames = 0; lastTime = now;
-        }
-        fpsRafId = requestAnimationFrame(loop);
-      };
-      fpsRafId = requestAnimationFrame(loop);
-    }
-
-    function stopStream() {
-      stopFpsCounter();
-      clearTimeout(pendingConstraintTimer);
-      hwZoomApplied = 1.0;
-      if (activeStream) {
-        activeStream.getTracks().forEach(t => t.stop());
-        activeStream = null;
-      }
-      currentKey = '';
-      video.srcObject = null;
-    }
-
-    function showDockAndHideAfter3s() {
-      dockControls.classList.remove('hidden-dock');
-      proBarWrap.classList.remove('hidden-dock');
-      clearTimeout(hideTimer);
-      hideTimer = setTimeout(() => {
-        if (isDraggingSlider) {
-          showDockAndHideAfter3s();
-          return;
-        }
-        activeProParam = null;
-        proSliderDrawer.classList.remove('open');
-        syncProUI();
-        dockControls.classList.add('hidden-dock');
-        proBarWrap.classList.add('hidden-dock');
-      }, 3000);
-    }
-
-    function syncProUI() {
-      const isoVal = ISO_STEPS[proState.isoIdx];
-      const spStep = SPEED_STEPS[proState.speedIdx];
-      const evSign = proState.ev > 0 ? `+${proState.ev.toFixed(1)}` : (proState.ev < 0 ? proState.ev.toFixed(1) : '±0.0');
-
-      proHdrBtn.classList.toggle('on', proState.hdrTone);
-      valIso.textContent = isoVal === 0 ? 'AUTO' : String(isoVal);
-      valSpeed.textContent = spStep.label;
-      valEv.textContent = evSign;
-      valFocus.textContent = proState.focusMode === 'manual' ? `MF ${Math.round(proState.focusDist * 100)}` : 'AF';
-
-      proPills.forEach(pill => {
-        const p = pill.dataset.param;
-        pill.classList.toggle('active', p === activeProParam);
-        const isManual =
-          (p === 'iso' && proState.isoIdx > 0) ||
-          (p === 'speed' && proState.speedIdx > 0) ||
-          (p === 'ev' && Math.abs(proState.ev) > 0.01) ||
-          (p === 'focus' && proState.focusMode === 'manual');
-        pill.classList.toggle('manual-on', isManual);
-      });
-
-      if (!activeProParam) {
-        proSliderDrawer.classList.remove('open');
-        return;
-      }
-      proSliderDrawer.classList.add('open');
-
-      if (activeProParam === 'iso') {
-        proRange.min = 0; proRange.max = ISO_STEPS.length - 1; proRange.step = 1;
-        proRange.value = String(proState.isoIdx);
-        proSliderLabel.textContent = `ISO ${valIso.textContent}`;
-        rulerMin.textContent = 'AUTO'; rulerMid.textContent = '640'; rulerMax.textContent = '6400';
-      } else if (activeProParam === 'speed') {
-        proRange.min = 0; proRange.max = SPEED_STEPS.length - 1; proRange.step = 1;
-        proRange.value = String(proState.speedIdx);
-        proSliderLabel.textContent = `SPEED ${valSpeed.textContent}`;
-        rulerMin.textContent = 'AUTO'; rulerMid.textContent = '1/250'; rulerMax.textContent = '1/15';
-      } else if (activeProParam === 'ev') {
-        proRange.min = -20; proRange.max = 20; proRange.step = 1;
-        proRange.value = String(Math.round(proState.ev * 10));
-        proSliderLabel.textContent = `EV ${valEv.textContent}`;
-        rulerMin.textContent = '-2.0'; rulerMid.textContent = '0.0'; rulerMax.textContent = '+2.0';
-      } else if (activeProParam === 'focus') {
-        proRange.min = 0; proRange.max = 100; proRange.step = 1;
-        proRange.value = String(Math.round(proState.focusDist * 100));
-        proSliderLabel.textContent = proState.focusMode === 'manual' ? `MF ${Math.round(proState.focusDist * 100)}` : 'AF AUTO';
-        rulerMin.textContent = 'MACRO'; rulerMid.textContent = 'MID'; rulerMax.textContent = '∞';
-      }
-    }
-
     function computeTonePipeline() {
       const isoVal = ISO_STEPS[proState.isoIdx];
       const spStep = SPEED_STEPS[proState.speedIdx];
-
-      let isoEv = 0;
-      if (isoVal > 0) {
-        const logRatio = Math.log2(isoVal / 400);
-        isoEv = Math.max(-1.1, Math.min(1.3, logRatio * 0.34));
-      }
+      const isoEv = isoVal > 0 ? Math.max(-1.1, Math.min(1.3, Math.log2(isoVal / 400) * 0.34)) : 0;
       const totalEv = Math.max(-2.6, Math.min(2.6, proState.ev + spStep.evShift * 0.45 + isoEv * 0.45));
       const bright = Math.max(0.45, Math.min(1.65, Math.pow(2, totalEv * 0.32)));
       const grain = isoVal >= 1600 ? Math.min(0.26, ((isoVal - 1600) / 4800) * 0.26) : 0;
-
-      /* Tone curve HDR-feel: giữ highlight khi EV dương, nâng shadow nhẹ khi bật HDR */
-      const hdrBoost = proState.hdrTone ? 0.05 : 0;
-      const evGuard = totalEv > 0.4 ? -Math.min(0.06, (totalEv - 0.4) * 0.04) : 0;
-      const sat = (isoVal >= 3200 ? 0.92 : (isoVal > 0 && isoVal <= 100 ? 1.07 : 1.03)) + (proState.hdrTone ? 0.04 : 0);
-      const contrast = 1.03 + (isoVal >= 1600 ? 0.04 : 0) + hdrBoost + evGuard;
-      const vig = proState.hdrTone ? 0.14 : 0.2;
-
-      const distFromSweet = Math.abs(proState.focusDist - 0.50);
-      const blurPx = proState.focusMode === 'manual'
-        ? Math.min(3.2, Math.pow(distFromSweet * 2, 1.65) * 2.1)
-        : 0;
-
+      const hdrBoost = proState.hdrTone ? 0.04 : 0;
+      const evGuard = totalEv > 0.4 ? -Math.min(0.05, (totalEv - 0.4) * 0.035) : 0;
+      const sat = (isoVal >= 3200 ? 0.93 : (isoVal > 0 && isoVal <= 100 ? 1.06 : 1.02)) + (proState.hdrTone ? 0.03 : 0);
+      const contrast = 1.02 + (isoVal >= 1600 ? 0.03 : 0) + hdrBoost + evGuard;
+      const vig = proState.hdrTone ? 0.08 : 0.12;
+      const blurPx = proState.focusMode === 'manual' ? Math.min(3.2, Math.pow(Math.abs(proState.focusDist - 0.50) * 2, 1.65) * 2.1) : 0;
       const residualZoom = Math.max(1, zoomLevel / Math.max(1, hwZoomApplied));
       return {
         zoomStr: residualZoom.toFixed(2),
@@ -1412,7 +899,6 @@
         const key = `${t.zoomStr}|${t.bright}|${t.contrast}|${t.sat}|${t.blurPx}|${t.grain}|${t.vig}`;
         if (key === lastStyleKey) return;
         lastStyleKey = key;
-
         const rs = document.documentElement.style;
         rs.setProperty('--cam-zoom', t.zoomStr);
         rs.setProperty('--cam-bright', t.bright);
@@ -1432,73 +918,193 @@
         scheduleStyleFlush();
         return;
       }
-
       const advanced = {};
       const isoVal = ISO_STEPS[proState.isoIdx];
       const spStep = SPEED_STEPS[proState.speedIdx];
-
-      if (caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number') {
-        const targetZoom = Math.max(caps.zoom.min, Math.min(caps.zoom.max, zoomLevel));
-        advanced.zoom = targetZoom;
-      }
-      if (caps.exposureMode) {
-        advanced.exposureMode = (isoVal > 0 || spStep.sec !== null) ? 'manual' : 'continuous';
-      }
-      if (caps.iso && isoVal > 0) {
-        advanced.iso = Math.max(caps.iso.min, Math.min(caps.iso.max, isoVal));
-      }
-      if (caps.exposureTime && spStep.sec !== null) {
-        const ms = spStep.sec * 1000;
-        advanced.exposureTime = Math.max(caps.exposureTime.min, Math.min(caps.exposureTime.max, ms));
-      }
-      if (caps.exposureCompensation) {
-        advanced.exposureCompensation = Math.max(caps.exposureCompensation.min, Math.min(caps.exposureCompensation.max, proState.ev));
-      }
+      if (caps.zoom) advanced.zoom = Math.max(caps.zoom.min, Math.min(caps.zoom.max, zoomLevel));
+      if (caps.exposureMode) advanced.exposureMode = (isoVal > 0 || spStep.sec !== null) ? 'manual' : 'continuous';
+      if (caps.iso && isoVal > 0) advanced.iso = Math.max(caps.iso.min, Math.min(caps.iso.max, isoVal));
+      if (caps.exposureTime && spStep.sec !== null) advanced.exposureTime = Math.max(caps.exposureTime.min, Math.min(caps.exposureTime.max, spStep.sec * 1000));
+      if (caps.exposureCompensation) advanced.exposureCompensation = Math.max(caps.exposureCompensation.min, Math.min(caps.exposureCompensation.max, proState.ev));
       if (caps.focusMode) {
         if (proState.focusMode === 'manual' && caps.focusMode.includes('manual')) {
           advanced.focusMode = 'manual';
-          if (caps.focusDistance) {
-            advanced.focusDistance = caps.focusDistance.min + (caps.focusDistance.max - caps.focusDistance.min) * proState.focusDist;
-          }
-        } else if (caps.focusMode.includes('continuous')) {
-          advanced.focusMode = 'continuous';
-        }
+          if (caps.focusDistance) advanced.focusDistance = caps.focusDistance.min + (caps.focusDistance.max - caps.focusDistance.min) * proState.focusDist;
+        } else if (caps.focusMode.includes('continuous')) advanced.focusMode = 'continuous';
       }
-      if (caps.sharpness) {
-        advanced.sharpness = caps.sharpness.max;
-      }
-
       if (Object.keys(advanced).length > 0) {
         try {
           await vt.applyConstraints({ advanced: [advanced] });
           const appliedZoom = vt.getSettings?.().zoom;
           hwZoomApplied = (typeof appliedZoom === 'number' && appliedZoom >= 1) ? appliedZoom : 1.0;
-        } catch (_) {
-          hwZoomApplied = 1.0;
-        }
+        } catch (_) { hwZoomApplied = 1.0; }
       }
       scheduleStyleFlush();
+      updateResolutionHud();
     }
 
-    function scheduleProApply() {
+    function syncZoomUI() {
+      zoomRange.value = zoomLevel.toFixed(1);
+      zoomValue.textContent = `${zoomLevel.toFixed(1)}x`;
       scheduleStyleFlush();
       clearTimeout(pendingConstraintTimer);
       pendingConstraintTimer = setTimeout(() => { applyProConstraintsToTrack(); }, 70);
     }
 
-    function captureCleanPng() {
-      if (!video.videoWidth || !video.videoHeight) {
-        showToast('Chưa có khung hình camera để chụp.');
+    zoomRange.addEventListener('input', () => { zoomLevel = Number(Number(zoomRange.value).toFixed(1)); syncZoomUI(); });
+    zoomRange.addEventListener('change', savePrefs);
+    zoomResetBtn.addEventListener('click', () => { zoomLevel = 1.0; syncZoomUI(); savePrefs(); });
+
+    function stopFpsCounter() {
+      fpsActive = false;
+      if (fpsRafId !== null) { cancelAnimationFrame(fpsRafId); fpsRafId = null; }
+      if (fpsRvfcId !== null && typeof video.cancelVideoFrameCallback === 'function') { video.cancelVideoFrameCallback(fpsRvfcId); fpsRvfcId = null; }
+      fpsHud.textContent = '--'; resHud.textContent = '--×--';
+    }
+
+    function startFpsCounter() {
+      stopFpsCounter();
+      fpsActive = true;
+      updateResolutionHud();
+      if (typeof video.requestVideoFrameCallback === 'function') {
+        let frames = 0, lastTime = performance.now(), lastMediaTime = null;
+        const onFrame = (now, metadata) => {
+          if (!fpsActive) return;
+          if (metadata?.mediaTime !== lastMediaTime) { frames++; lastMediaTime = metadata?.mediaTime; }
+          if (now - lastTime >= 450) {
+            fpsHud.textContent = String(Math.round((frames * 1000) / (now - lastTime)));
+            updateResolutionHud();
+            frames = 0; lastTime = now;
+          }
+          fpsRvfcId = video.requestVideoFrameCallback(onFrame);
+        };
+        fpsRvfcId = video.requestVideoFrameCallback(onFrame);
+      }
+    }
+
+    function stopStream() {
+      stopFpsCounter();
+      clearTimeout(pendingConstraintTimer);
+      hwZoomApplied = 1.0;
+      if (activeStream) { activeStream.getTracks().forEach(t => t.stop()); activeStream = null; }
+      currentKey = '';
+      video.srcObject = null;
+    }
+
+    function showDockAndHideAfter3s() {
+      dockControls.classList.remove('hidden-dock');
+      proBarWrap.classList.remove('hidden-dock');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        if (isDraggingSlider) return showDockAndHideAfter3s();
+        activeProParam = null;
+        proSliderDrawer.classList.remove('open');
+        syncProUI();
+        dockControls.classList.add('hidden-dock');
+        proBarWrap.classList.add('hidden-dock');
+      }, 3000);
+    }
+
+    function syncProUI() {
+      const isoVal = ISO_STEPS[proState.isoIdx];
+      const spStep = SPEED_STEPS[proState.speedIdx];
+      proHdrBtn.classList.toggle('on', proState.hdrTone);
+      valIso.textContent = isoVal === 0 ? 'AUTO' : String(isoVal);
+      valSpeed.textContent = spStep.label;
+      valEv.textContent = proState.ev > 0 ? `+${proState.ev.toFixed(1)}` : (proState.ev < 0 ? proState.ev.toFixed(1) : '±0.0');
+      valFocus.textContent = proState.focusMode === 'manual' ? `MF ${Math.round(proState.focusDist * 100)}` : 'AF';
+      proPills.forEach(p => p.classList.toggle('active', p.dataset.param === activeProParam));
+      if (!activeProParam) return proSliderDrawer.classList.remove('open');
+      proSliderDrawer.classList.add('open');
+      if (activeProParam === 'iso') { proRange.min = 0; proRange.max = ISO_STEPS.length - 1; proRange.step = 1; proRange.value = String(proState.isoIdx); proSliderLabel.textContent = `ISO ${valIso.textContent}`; rulerMin.textContent = 'AUTO'; rulerMid.textContent = '640'; rulerMax.textContent = '6400'; }
+      else if (activeProParam === 'speed') { proRange.min = 0; proRange.max = SPEED_STEPS.length - 1; proRange.step = 1; proRange.value = String(proState.speedIdx); proSliderLabel.textContent = `SPEED ${valSpeed.textContent}`; rulerMin.textContent = 'AUTO'; rulerMid.textContent = '1/250'; rulerMax.textContent = '1/15'; }
+      else if (activeProParam === 'ev') { proRange.min = -20; proRange.max = 20; proRange.step = 1; proRange.value = String(Math.round(proState.ev * 10)); proSliderLabel.textContent = `EV ${valEv.textContent}`; rulerMin.textContent = '-2.0'; rulerMid.textContent = '0.0'; rulerMax.textContent = '+2.0'; }
+      else { proRange.min = 0; proRange.max = 100; proRange.step = 1; proRange.value = String(Math.round(proState.focusDist * 100)); proSliderLabel.textContent = proState.focusMode === 'manual' ? `MF ${Math.round(proState.focusDist * 100)}` : 'AF AUTO'; rulerMin.textContent = 'MACRO'; rulerMid.textContent = 'MID'; rulerMax.textContent = '∞'; }
+    }
+
+    function buildResolutionAttempts() {
+      const { w, h } = selectedRes;
+      const land = isLandscapeNow();
+      const rw = land ? Math.max(w, h) : Math.min(w, h);
+      const rh = land ? Math.min(w, h) : Math.max(w, h);
+      return [
+        { tag: 'exact', constraints: { audio: false, video: { facingMode: { ideal: 'environment' }, width: { exact: rw }, height: { exact: rh }, frameRate: { ideal: TARGET_FPS_CAP, max: TARGET_FPS_CAP } } } },
+        { tag: 'ideal', constraints: { audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: rw }, height: { ideal: rh }, frameRate: { ideal: TARGET_FPS_CAP, max: TARGET_FPS_CAP } } } },
+        { tag: 'fallback-720', constraints: { audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } } },
+        { tag: 'fallback-env', constraints: { audio: false, video: { facingMode: { ideal: 'environment' } } } }
+      ];
+    }
+
+    async function openViewerStream(force = false) {
+      if (!termsAcceptedAt) return;
+      const desiredKey = `${selectedRes.w}x${selectedRes.h}@${TARGET_FPS_CAP}:${isLandscapeNow() ? 'L' : 'P'}`;
+      const track = activeStream?.getVideoTracks?.()[0];
+      if (!force && activeStream && track?.readyState === 'live' && currentKey.startsWith(desiredKey)) {
+        video.srcObject = activeStream;
+        startFpsCounter();
+        await applyProConstraintsToTrack();
+        showDockAndHideAfter3s();
         return;
       }
-      SFX.mcClick(1.32);
+      if (starting) return;
+      starting = true;
+      errWrap.style.display = 'none';
+      stopStream();
+      await sleep(80);
+      let lastErr = null;
+      for (const item of buildResolutionAttempts()) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia(item.constraints);
+          activeStream = stream;
+          const vt = stream.getVideoTracks()[0];
+          const st = vt?.getSettings ? vt.getSettings() : {};
+          currentKey = `${desiredKey}:${st.deviceId || ''}`;
+          video.srcObject = stream;
+          await new Promise(r => { if (video.readyState >= 1) return r(); video.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 600); });
+          startFpsCounter();
+          syncOrientationBadge();
+          syncProUI();
+          await applyProConstraintsToTrack();
+          showToast(`Stream thật: ${st.width || video.videoWidth}×${st.height || video.videoHeight} (${selectedRes.label}).`);
+          showDockAndHideAfter3s();
+          starting = false;
+          return;
+        } catch (err) { lastErr = err; await sleep(70); }
+      }
+      starting = false;
+      errWrap.style.display = 'block';
+      errText.textContent = 'Không mở được camera:\n' + (lastErr?.name || '');
+    }
+
+    reqCamBtn.addEventListener('click', async () => {
+      if (!termsAcceptedAt) return;
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+        s.getTracks().forEach(t => t.stop());
+        hasCamPerm = true;
+        syncPermUI();
+        setNote('Đã cấp quyền camera sau.', 'ok');
+      } catch (err) {
+        hasCamPerm = false;
+        syncPermUI();
+        setNote('Chưa cấp quyền camera sau: ' + (err?.name || 'Denied'), 'err');
+      }
+    });
+
+    finishBtn.addEventListener('click', async () => {
+      if (!hasCamPerm || !termsAcceptedAt) return;
+      enteredViewer = true;
+      switchScreen(stepPerm, camStage);
+      await openViewerStream(false);
+    });
+
+    snapBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!video.videoWidth || !video.videoHeight) return;
       const t = computeTonePipeline();
       const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
+      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
       const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
       ctx.save();
       ctx.translate(canvas.width / 2, canvas.height / 2);
       const z = Number(t.zoomStr) || 1;
@@ -1506,271 +1112,90 @@
       ctx.filter = `brightness(${t.bright}) contrast(${t.contrast}) saturate(${t.sat}) blur(${t.blurPx}px)`;
       ctx.drawImage(video, -canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
       ctx.restore();
-
       const a = document.createElement('a');
-      a.download = `cleancam_${Date.now()}.png`;
+      a.download = `cleancam_${canvas.width}x${canvas.height}_${Date.now()}.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
-      showToast('Đã lưu ảnh PNG sạch (không HUD).');
-    }
-
-    function triggerFocusReticle(x, y) {
-      focusReticle.style.left = `${x}px`;
-      focusReticle.style.top = `${y}px`;
-      focusReticle.classList.remove('show');
-      void focusReticle.offsetWidth;
-      focusReticle.classList.add('show');
-      clearTimeout(reticleTimer);
-      reticleTimer = setTimeout(() => focusReticle.classList.remove('show'), 750);
-    }
-
-    proPills.forEach(pill => {
-      pill.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const param = pill.dataset.param;
-        SFX.mcClick(1.06);
-        activeProParam = activeProParam === param ? null : param;
-        syncProUI();
-        showDockAndHideAfter3s();
-      });
-    });
-
-    proHdrBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      proState.hdrTone = !proState.hdrTone;
-      SFX.mcClick(proState.hdrTone ? 1.2 : 0.92);
-      syncProUI();
-      savePrefs();
-      scheduleStyleFlush();
-      showToast(proState.hdrTone ? 'Bật HDR tone curve.' : 'Tắt HDR tone curve.');
+      showToast(`Đã lưu ${canvas.width}×${canvas.height} PNG.`);
       showDockAndHideAfter3s();
     });
 
-    proRange.addEventListener('pointerdown', () => { isDraggingSlider = true; showDockAndHideAfter3s(); });
-    proRange.addEventListener('pointerup', () => { isDraggingSlider = false; savePrefs(); showDockAndHideAfter3s(); });
-    proRange.addEventListener('pointercancel', () => { isDraggingSlider = false; savePrefs(); showDockAndHideAfter3s(); });
+    rotateBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const target = isLandscapeNow() ? 'portrait' : 'landscape';
+      preferredOrientation = target;
+      savePrefs();
+      try { await screen.orientation?.lock?.(target); syncOrientationBadge(); showToast(`Đã khóa xoay ${target}.`); }
+      catch (_) { showToast('Máy chặn khóa xoay tự động.'); }
+      showDockAndHideAfter3s();
+    });
+
+    editBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      enteredViewer = false;
+      stopStream();
+      switchScreen(camStage, stepPerm);
+    });
+
+    fsBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      try {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch (_) {}
+      fsBtn.textContent = document.fullscreenElement ? 'Thoát full' : 'Full màn hình';
+      showDockAndHideAfter3s();
+    });
+
+    proPills.forEach(pill => pill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      activeProParam = activeProParam === pill.dataset.param ? null : pill.dataset.param;
+      syncProUI();
+      showDockAndHideAfter3s();
+    }));
+
+    proHdrBtn.addEventListener('click', (e) => { e.stopPropagation(); proState.hdrTone = !proState.hdrTone; syncProUI(); savePrefs(); scheduleStyleFlush(); });
+    proRange.addEventListener('pointerdown', () => { isDraggingSlider = true; });
+    proRange.addEventListener('pointerup', () => { isDraggingSlider = false; savePrefs(); });
     proRange.addEventListener('input', () => {
       const v = Number(proRange.value);
       if (activeProParam === 'iso') proState.isoIdx = v;
       else if (activeProParam === 'speed') proState.speedIdx = v;
       else if (activeProParam === 'ev') proState.ev = Number((v / 10).toFixed(1));
-      else if (activeProParam === 'focus') { proState.focusMode = 'manual'; proState.focusDist = v / 100; }
+      else { proState.focusMode = 'manual'; proState.focusDist = v / 100; }
       syncProUI();
-      scheduleProApply();
-      showDockAndHideAfter3s();
+      scheduleStyleFlush();
+      clearTimeout(pendingConstraintTimer);
+      pendingConstraintTimer = setTimeout(applyProConstraintsToTrack, 70);
     });
-
-    function resetActiveParamToAuto() {
-      SFX.mcClick(1.18);
+    const resetActive = () => {
       if (activeProParam === 'iso') proState.isoIdx = 0;
       else if (activeProParam === 'speed') proState.speedIdx = 0;
       else if (activeProParam === 'ev') proState.ev = 0;
-      else if (activeProParam === 'focus') { proState.focusMode = 'auto'; proState.focusDist = 0.50; }
-      syncProUI();
-      savePrefs();
-      scheduleProApply();
-      showDockAndHideAfter3s();
-    }
-
-    proAutoBtn.addEventListener('click', (e) => { e.stopPropagation(); resetActiveParamToAuto(); });
-    proResetBtn.addEventListener('click', (e) => { e.stopPropagation(); resetActiveParamToAuto(); });
-    proCloseBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      SFX.mcClick(0.95);
-      activeProParam = null;
-      syncProUI();
-      showDockAndHideAfter3s();
-    });
-
-    function syncFsLabel() {
-      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      fsBtn.textContent = isFs ? 'Thoát full' : 'Full màn hình';
-    }
-
-    async function toggleFullscreen() {
-      SFX.mcClick(1.02);
-      showDockAndHideAfter3s();
-      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      try {
-        if (!isFs) {
-          const el = document.documentElement;
-          if (el.requestFullscreen) await el.requestFullscreen();
-          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-        } else {
-          if (document.exitFullscreen) await document.exitFullscreen();
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        }
-      } catch (_) {}
-      syncFsLabel();
-    }
-
-    async function requestCameraPermissionOnly() {
-      try {
-        const s = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: TARGET_FPS_CAP } }
-        });
-        s.getTracks().forEach(t => t.stop());
-        hasCamPerm = true;
-        syncPermUI();
-        SFX.ok();
-        setNote('Đã cấp quyền camera sau.', 'ok');
-      } catch (err) {
-        hasCamPerm = false;
-        syncPermUI();
-        SFX.err();
-        setNote('Chưa cấp quyền camera sau: ' + (err?.name || 'Denied'), 'err');
-      }
-    }
-
-    function buildVideoAttempts(withResizeMode) {
-      const baseVideo = {
-        facingMode: { ideal: 'environment' },
-        width: { ideal: selectedRes.w },
-        height: { ideal: selectedRes.h },
-        frameRate: { ideal: TARGET_FPS_CAP, max: TARGET_FPS_CAP }
-      };
-      if (withResizeMode) baseVideo.resizeMode = 'none';
-
-      return [
-        { audio: false, video: baseVideo },
-        {
-          audio: false,
-          video: {
-            facingMode: { ideal: 'environment' },
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-            frameRate: { ideal: TARGET_FPS_CAP, max: TARGET_FPS_CAP }
-          }
-        },
-        { audio: false, video: { facingMode: { ideal: 'environment' } } },
-        { audio: false, video: true }
-      ];
-    }
-
-    async function openViewerStream(force = false) {
-      const desiredKey = `${selectedRes.w}x${selectedRes.h}@${TARGET_FPS_CAP}`;
-      const track = activeStream?.getVideoTracks?.()[0];
-
-      if (!force && activeStream && track?.readyState === 'live' && currentKey === desiredKey) {
-        video.srcObject = activeStream;
-        startFpsCounter();
-        syncOrientationBadge();
-        syncProUI();
-        await applyProConstraintsToTrack();
-        showDockAndHideAfter3s();
-        return;
-      }
-
-      if (starting) return;
-      starting = true;
-      errWrap.style.display = 'none';
-      stopStream();
-      await sleep(80);
-
-      const attempts = [...buildVideoAttempts(true), ...buildVideoAttempts(false)];
-
-      let lastErr = null;
-      for (const constraints of attempts) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia(constraints);
-          activeStream = stream;
-          currentKey = desiredKey;
-          video.srcObject = stream;
-          const vt = stream.getVideoTracks()[0];
-          if (vt && typeof vt.applyConstraints === 'function') {
-            vt.applyConstraints({ frameRate: { ideal: TARGET_FPS_CAP, max: TARGET_FPS_CAP } }).catch(() => {});
-          }
-          startFpsCounter();
-          syncOrientationBadge();
-          syncProUI();
-          await applyProConstraintsToTrack();
-          showDockAndHideAfter3s();
-          starting = false;
-          return;
-        } catch (err) {
-          lastErr = err;
-          await sleep(90);
-        }
-      }
-
-      starting = false;
-      SFX.err();
-      errWrap.style.display = 'block';
-      errText.textContent = 'Không mở được camera:\n' + (lastErr?.name || '') + (lastErr?.message ? ': ' + lastErr.message : '');
-    }
-
-    async function goToPermStep() {
-      SFX.step();
-      switchScreen(stepWelcome, stepPerm);
-      if (navigator.permissions?.query) {
-        try {
-          const c = await navigator.permissions.query({ name: 'camera' });
-          if (c.state === 'granted') hasCamPerm = true;
-        } catch (_) {}
-        syncPermUI();
-        if (hasCamPerm) setNote('Đã có quyền camera sau. Bấm Finish để vào xem.', 'ok');
-      }
-    }
-
-    stepWelcome.addEventListener('click', goToPermStep);
-    nextStepBtn.addEventListener('click', (e) => { e.stopPropagation(); goToPermStep(); });
-    reqCamBtn.addEventListener('click', () => { SFX.mcClick(1.0); requestCameraPermissionOnly(); });
-
-    finishBtn.addEventListener('click', async () => {
-      if (!hasCamPerm) return;
-      SFX.ok();
-      enteredViewer = true;
-      switchScreen(stepPerm, camStage);
-      await openViewerStream(false);
-    });
-
-    snapBtn.addEventListener('click', (e) => { e.stopPropagation(); captureCleanPng(); showDockAndHideAfter3s(); });
-    rotateBtn.addEventListener('click', (e) => { e.stopPropagation(); requestOrientationToggle(); });
-
-    editBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      SFX.step();
-      clearTimeout(hideTimer);
-      enteredViewer = false;
-      stopStream();
-      try { screen.orientation?.unlock?.(); } catch (_) {}
-      switchScreen(camStage, stepPerm);
-    });
-
-    fsBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); });
+      else { proState.focusMode = 'auto'; proState.focusDist = 0.50; }
+      syncProUI(); savePrefs(); scheduleStyleFlush(); applyProConstraintsToTrack();
+    };
+    proAutoBtn.addEventListener('click', (e) => { e.stopPropagation(); resetActive(); });
+    proResetBtn.addEventListener('click', (e) => { e.stopPropagation(); resetActive(); });
+    proCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); activeProParam = null; syncProUI(); });
 
     document.addEventListener('pointerdown', (e) => {
       if (!enteredViewer || errWrap.contains(e.target)) return;
-      const inControls = dockControls.contains(e.target) || proBarWrap.contains(e.target);
-      if (!inControls) {
-        triggerFocusReticle(e.clientX, e.clientY);
-        if (proState.focusMode === 'auto') {
-          const vt = activeStream?.getVideoTracks?.()[0];
-          const caps = vt?.getCapabilities?.();
-          if (caps?.focusMode?.includes('single-shot')) {
-            vt.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] }).catch(() => {});
-          }
-        }
+      if (!dockControls.contains(e.target) && !proBarWrap.contains(e.target)) {
+        focusReticle.style.left = `${e.clientX}px`;
+        focusReticle.style.top = `${e.clientY}px`;
+        focusReticle.classList.remove('show'); void focusReticle.offsetWidth; focusReticle.classList.add('show');
+        clearTimeout(reticleTimer); reticleTimer = setTimeout(() => focusReticle.classList.remove('show'), 750);
       }
       showDockAndHideAfter3s();
     });
 
-    window.addEventListener('orientationchange', syncOrientationBadge);
-    screen.orientation?.addEventListener?.('change', syncOrientationBadge);
-
-    document.addEventListener('fullscreenchange', syncFsLabel);
-    document.addEventListener('webkitfullscreenchange', syncFsLabel);
-
-    retryBtn.addEventListener('click', () => { SFX.mcClick(1.0); openViewerStream(true); });
-    window.addEventListener('pagehide', () => { stopStream(); SFX.dispose(); });
-    document.addEventListener('visibilitychange', () => {
-      if (!enteredViewer) return;
-      if (document.hidden) stopStream();
-      else openViewerStream(true);
-    });
+    retryBtn.addEventListener('click', () => openViewerStream(true));
+    window.addEventListener('pagehide', stopStream);
+    document.addEventListener('visibilitychange', () => { if (!enteredViewer) return; if (document.hidden) stopStream(); else openViewerStream(true); });
 
     loadPrefs();
+    syncTermsGateUI();
     syncPermUI();
     applyTierLimits(selectedTier);
     syncZoomUI();
