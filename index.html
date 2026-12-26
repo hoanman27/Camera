@@ -29,10 +29,11 @@
       --cam-zoom: 1;
       --cam-mirror: 1;
       --cam-bright: 1;
-      --cam-contrast: 1.03;
-      --cam-saturate: 1.02;
+      --cam-contrast: 1.04;
+      --cam-saturate: 1.04;
       --cam-blur: 0px;
       --grain-opacity: 0;
+      --vig-opacity: 0.18;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -70,12 +71,22 @@
       transform: translate3d(0, 0, 0) scale(calc(var(--cam-zoom) * var(--cam-mirror)), var(--cam-zoom));
       filter: brightness(var(--cam-bright)) contrast(var(--cam-contrast)) saturate(var(--cam-saturate)) blur(var(--cam-blur));
       backface-visibility: hidden;
+      will-change: transform;
     }
     video.sharp-filter {
       filter: url(#camCrisp) brightness(var(--cam-bright)) contrast(var(--cam-contrast)) saturate(var(--cam-saturate)) blur(var(--cam-blur));
     }
 
-    /* Hạt nhiễu nhẹ khi ISO cao */
+    /* Vignette nhẹ kiểu ống kính Pro + Hạt nhiễu ISO cao */
+    #lensVignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 11;
+      opacity: var(--vig-opacity);
+      contain: strict;
+      background: radial-gradient(circle at 50% 50%, transparent 62%, rgba(0, 0, 0, 0.55) 100%);
+    }
     #grainLayer {
       position: fixed;
       inset: 0;
@@ -121,7 +132,7 @@
       transition: color 0.14s ease;
     }
 
-    /* Thông báo ngắn khi OS chặn khóa xoay */
+    /* Thông báo ngắn khi OS chặn khóa xoay / chụp ảnh */
     #rotToast {
       position: fixed;
       top: max(14px, env(safe-area-inset-top));
@@ -217,7 +228,7 @@
       gap: 6px;
     }
 
-    #proAutoBtn {
+    #proHdrBtn, #proAutoBtn {
       padding: 5px 9px;
       border-radius: 999px;
       border: 1px solid rgba(57, 255, 136, 0.38);
@@ -226,6 +237,11 @@
       font: 700 10px/1 sans-serif;
       letter-spacing: 0.5px;
       cursor: pointer;
+    }
+    #proHdrBtn.on {
+      border-color: var(--teal);
+      background: rgba(34, 211, 238, 0.18);
+      color: var(--teal);
     }
 
     #proCloseBtn {
@@ -344,6 +360,13 @@
       cursor: pointer;
       transition: transform 0.12s var(--ease), background 0.14s var(--ease), border-color 0.14s var(--ease);
     }
+
+    #snapBtn {
+      border: 1px solid rgba(234, 246, 239, 0.45);
+      background: rgba(18, 24, 28, 0.92);
+      color: var(--ink);
+    }
+    #snapBtn:active { transform: scale(0.92); background: rgba(57, 255, 136, 0.25); }
 
     #rotateBtn {
       border: 1px solid rgba(245, 185, 33, 0.45);
@@ -741,6 +764,7 @@
   <!-- Màn hình xem camera -->
   <main id="camStage">
     <video id="cam" autoplay playsinline muted disablepictureinline></video>
+    <div id="lensVignette" aria-hidden="true"></div>
     <div id="grainLayer" aria-hidden="true"></div>
     <div id="focusReticle" aria-hidden="true"></div>
     <div id="fpsHud">--</div>
@@ -755,6 +779,7 @@
             <span id="proSliderLabel">ISO AUTO</span>
           </div>
           <div class="drawer-actions">
+            <button id="proHdrBtn" type="button" title="Tone curve HDR-feel">HDR</button>
             <button id="proAutoBtn" type="button">AUTO</button>
             <button id="proCloseBtn" type="button" title="Đóng" aria-label="Đóng">✕</button>
           </div>
@@ -793,6 +818,12 @@
     </div>
 
     <div id="dockControls" class="dock-sync">
+      <button id="snapBtn" class="dock-icon-btn" type="button" title="Chụp ảnh PNG" aria-label="Chụp ảnh PNG">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="7.5" />
+          <circle cx="12" cy="12" r="3" fill="currentColor" />
+        </svg>
+      </button>
       <button id="rotateBtn" class="dock-icon-btn" type="button" title="Khóa xoay ngang / dọc" aria-label="Khóa xoay ngang hoặc dọc">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M16.5 4.2A8.5 8.5 0 0 1 20.5 11" />
@@ -891,6 +922,7 @@
     const proSliderDrawer = document.getElementById('proSliderDrawer');
     const proSliderLabel = document.getElementById('proSliderLabel');
     const proResetBtn = document.getElementById('proResetBtn');
+    const proHdrBtn = document.getElementById('proHdrBtn');
     const proAutoBtn = document.getElementById('proAutoBtn');
     const proCloseBtn = document.getElementById('proCloseBtn');
     const rulerMin = document.getElementById('rulerMin');
@@ -903,6 +935,7 @@
     const valEv = document.getElementById('valEv');
     const valFocus = document.getElementById('valFocus');
 
+    const snapBtn = document.getElementById('snapBtn');
     const rotateBtn = document.getElementById('rotateBtn');
     const editBtn = document.getElementById('editBtn');
     const fsBtn = document.getElementById('fsBtn');
@@ -990,20 +1023,25 @@
         osc.connect(g).connect(c.destination);
         osc.start(t); osc.stop(t + 0.15);
       }
-      return { mcClick, step, ok, err };
+      function dispose() {
+        if (ctx) { ctx.close().catch(() => {}); ctx = null; noiseBuf = null; }
+      }
+      return { mcClick, step, ok, err, dispose };
     })();
 
     let selectedTier = 'mid';
     let selectedRes = { w: 1280, h: 720, label: '720p' };
     let zoomLevel = 1.0;
-    let preferredOrientation = 'portrait'; // 'portrait' | 'landscape'
+    let hwZoomApplied = 1.0;
+    let preferredOrientation = 'portrait';
 
     const proState = {
       isoIdx: 0,
       speedIdx: 0,
       ev: 0,
       focusMode: 'auto',
-      focusDist: 0.50
+      focusDist: 0.50,
+      hdrTone: true
     };
     let activeProParam = null;
     let isDraggingSlider = false;
@@ -1118,6 +1156,7 @@
           if (typeof raw.pro.ev === 'number') proState.ev = Math.max(-2, Math.min(2, Number(raw.pro.ev.toFixed(1))));
           if (raw.pro.focusMode === 'auto' || raw.pro.focusMode === 'manual') proState.focusMode = raw.pro.focusMode;
           if (typeof raw.pro.focusDist === 'number') proState.focusDist = Math.max(0, Math.min(1, raw.pro.focusDist));
+          if (typeof raw.pro.hdrTone === 'boolean') proState.hdrTone = raw.pro.hdrTone;
         }
       } catch (_) {}
     }
@@ -1126,6 +1165,8 @@
       zoomRange.value = zoomLevel.toFixed(1);
       zoomValue.textContent = `${zoomLevel.toFixed(1)}x`;
       scheduleStyleFlush();
+      clearTimeout(pendingConstraintTimer);
+      pendingConstraintTimer = setTimeout(() => { applyProConstraintsToTrack(); }, 70);
     }
 
     function switchScreen(hideEl, showEl) {
@@ -1248,6 +1289,7 @@
     function stopStream() {
       stopFpsCounter();
       clearTimeout(pendingConstraintTimer);
+      hwZoomApplied = 1.0;
       if (activeStream) {
         activeStream.getTracks().forEach(t => t.stop());
         activeStream = null;
@@ -1278,6 +1320,7 @@
       const spStep = SPEED_STEPS[proState.speedIdx];
       const evSign = proState.ev > 0 ? `+${proState.ev.toFixed(1)}` : (proState.ev < 0 ? proState.ev.toFixed(1) : '±0.0');
 
+      proHdrBtn.classList.toggle('on', proState.hdrTone);
       valIso.textContent = isoVal === 0 ? 'AUTO' : String(isoVal);
       valSpeed.textContent = spStep.label;
       valEv.textContent = evSign;
@@ -1323,55 +1366,81 @@
       }
     }
 
+    function computeTonePipeline() {
+      const isoVal = ISO_STEPS[proState.isoIdx];
+      const spStep = SPEED_STEPS[proState.speedIdx];
+
+      let isoEv = 0;
+      if (isoVal > 0) {
+        const logRatio = Math.log2(isoVal / 400);
+        isoEv = Math.max(-1.1, Math.min(1.3, logRatio * 0.34));
+      }
+      const totalEv = Math.max(-2.6, Math.min(2.6, proState.ev + spStep.evShift * 0.45 + isoEv * 0.45));
+      const bright = Math.max(0.45, Math.min(1.65, Math.pow(2, totalEv * 0.32)));
+      const grain = isoVal >= 1600 ? Math.min(0.26, ((isoVal - 1600) / 4800) * 0.26) : 0;
+
+      /* Tone curve HDR-feel: giữ highlight khi EV dương, nâng shadow nhẹ khi bật HDR */
+      const hdrBoost = proState.hdrTone ? 0.05 : 0;
+      const evGuard = totalEv > 0.4 ? -Math.min(0.06, (totalEv - 0.4) * 0.04) : 0;
+      const sat = (isoVal >= 3200 ? 0.92 : (isoVal > 0 && isoVal <= 100 ? 1.07 : 1.03)) + (proState.hdrTone ? 0.04 : 0);
+      const contrast = 1.03 + (isoVal >= 1600 ? 0.04 : 0) + hdrBoost + evGuard;
+      const vig = proState.hdrTone ? 0.14 : 0.2;
+
+      const distFromSweet = Math.abs(proState.focusDist - 0.50);
+      const blurPx = proState.focusMode === 'manual'
+        ? Math.min(3.2, Math.pow(distFromSweet * 2, 1.65) * 2.1)
+        : 0;
+
+      const residualZoom = Math.max(1, zoomLevel / Math.max(1, hwZoomApplied));
+      return {
+        zoomStr: residualZoom.toFixed(2),
+        bright: bright.toFixed(3),
+        contrast: contrast.toFixed(3),
+        sat: sat.toFixed(3),
+        blurPx: blurPx.toFixed(2),
+        grain: grain.toFixed(3),
+        vig: vig.toFixed(2)
+      };
+    }
+
     function scheduleStyleFlush() {
       if (styleRafPending) return;
       styleRafPending = true;
       requestAnimationFrame(() => {
         styleRafPending = false;
-        const isoVal = ISO_STEPS[proState.isoIdx];
-        const spStep = SPEED_STEPS[proState.speedIdx];
-
-        let isoEv = 0;
-        if (isoVal > 0) {
-          const logRatio = Math.log2(isoVal / 400);
-          isoEv = Math.max(-1.1, Math.min(1.3, logRatio * 0.34));
-        }
-        const totalEv = Math.max(-2.6, Math.min(2.6, proState.ev + spStep.evShift * 0.45 + isoEv * 0.45));
-        const bright = Math.max(0.45, Math.min(1.65, Math.pow(2, totalEv * 0.32))).toFixed(3);
-        const grain = isoVal >= 1600 ? Math.min(0.26, ((isoVal - 1600) / 4800) * 0.26).toFixed(3) : '0';
-        const sat = isoVal >= 3200 ? '0.92' : (isoVal > 0 && isoVal <= 100 ? '1.06' : '1.02');
-        const contrast = (1.03 + (isoVal >= 1600 ? 0.04 : 0)).toFixed(3);
-        const distFromSweet = Math.abs(proState.focusDist - 0.50);
-        const blurPx = proState.focusMode === 'manual'
-          ? Math.min(3.2, Math.pow(distFromSweet * 2, 1.65) * 2.1).toFixed(2)
-          : '0';
-        const zoomStr = zoomLevel.toFixed(1);
-
-        const key = `${zoomStr}|${bright}|${contrast}|${sat}|${blurPx}|${grain}`;
+        const t = computeTonePipeline();
+        const key = `${t.zoomStr}|${t.bright}|${t.contrast}|${t.sat}|${t.blurPx}|${t.grain}|${t.vig}`;
         if (key === lastStyleKey) return;
         lastStyleKey = key;
 
         const rs = document.documentElement.style;
-        rs.setProperty('--cam-zoom', zoomStr);
-        rs.setProperty('--cam-bright', bright);
-        rs.setProperty('--cam-contrast', contrast);
-        rs.setProperty('--cam-saturate', sat);
-        rs.setProperty('--cam-blur', `${blurPx}px`);
-        rs.setProperty('--grain-opacity', grain);
+        rs.setProperty('--cam-zoom', t.zoomStr);
+        rs.setProperty('--cam-bright', t.bright);
+        rs.setProperty('--cam-contrast', t.contrast);
+        rs.setProperty('--cam-saturate', t.sat);
+        rs.setProperty('--cam-blur', `${t.blurPx}px`);
+        rs.setProperty('--grain-opacity', t.grain);
+        rs.setProperty('--vig-opacity', t.vig);
       });
     }
 
     async function applyProConstraintsToTrack() {
-      scheduleStyleFlush();
-
       const vt = activeStream?.getVideoTracks?.()[0];
       const caps = vt?.getCapabilities ? vt.getCapabilities() : null;
-      if (!vt || typeof vt.applyConstraints !== 'function' || !caps) return;
+      if (!vt || typeof vt.applyConstraints !== 'function' || !caps) {
+        hwZoomApplied = 1.0;
+        scheduleStyleFlush();
+        return;
+      }
 
       const advanced = {};
       const isoVal = ISO_STEPS[proState.isoIdx];
       const spStep = SPEED_STEPS[proState.speedIdx];
 
+      if (caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number') {
+        const targetZoom = Math.max(caps.zoom.min, Math.min(caps.zoom.max, zoomLevel));
+        advanced.zoom = targetZoom;
+      }
       if (caps.exposureMode) {
         advanced.exposureMode = (isoVal > 0 || spStep.sec !== null) ? 'manual' : 'continuous';
       }
@@ -1400,14 +1469,49 @@
       }
 
       if (Object.keys(advanced).length > 0) {
-        try { await vt.applyConstraints({ advanced: [advanced] }); } catch (_) {}
+        try {
+          await vt.applyConstraints({ advanced: [advanced] });
+          const appliedZoom = vt.getSettings?.().zoom;
+          hwZoomApplied = (typeof appliedZoom === 'number' && appliedZoom >= 1) ? appliedZoom : 1.0;
+        } catch (_) {
+          hwZoomApplied = 1.0;
+        }
       }
+      scheduleStyleFlush();
     }
 
     function scheduleProApply() {
       scheduleStyleFlush();
       clearTimeout(pendingConstraintTimer);
       pendingConstraintTimer = setTimeout(() => { applyProConstraintsToTrack(); }, 70);
+    }
+
+    function captureCleanPng() {
+      if (!video.videoWidth || !video.videoHeight) {
+        showToast('Chưa có khung hình camera để chụp.');
+        return;
+      }
+      SFX.mcClick(1.32);
+      const t = computeTonePipeline();
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      const z = Number(t.zoomStr) || 1;
+      ctx.scale(z * (isMirrored ? -1 : 1), z);
+      ctx.filter = `brightness(${t.bright}) contrast(${t.contrast}) saturate(${t.sat}) blur(${t.blurPx}px)`;
+      ctx.drawImage(video, -canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
+      ctx.restore();
+
+      const a = document.createElement('a');
+      a.download = `cleancam_${Date.now()}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('Đã lưu ảnh PNG sạch (không HUD).');
     }
 
     function triggerFocusReticle(x, y) {
@@ -1429,6 +1533,17 @@
         syncProUI();
         showDockAndHideAfter3s();
       });
+    });
+
+    proHdrBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      proState.hdrTone = !proState.hdrTone;
+      SFX.mcClick(proState.hdrTone ? 1.2 : 0.92);
+      syncProUI();
+      savePrefs();
+      scheduleStyleFlush();
+      showToast(proState.hdrTone ? 'Bật HDR tone curve.' : 'Tắt HDR tone curve.');
+      showDockAndHideAfter3s();
     });
 
     proRange.addEventListener('pointerdown', () => { isDraggingSlider = true; showDockAndHideAfter3s(); });
@@ -1610,6 +1725,7 @@
       await openViewerStream(false);
     });
 
+    snapBtn.addEventListener('click', (e) => { e.stopPropagation(); captureCleanPng(); showDockAndHideAfter3s(); });
     rotateBtn.addEventListener('click', (e) => { e.stopPropagation(); requestOrientationToggle(); });
 
     editBtn.addEventListener('click', (e) => {
@@ -1647,7 +1763,7 @@
     document.addEventListener('webkitfullscreenchange', syncFsLabel);
 
     retryBtn.addEventListener('click', () => { SFX.mcClick(1.0); openViewerStream(true); });
-    window.addEventListener('pagehide', stopStream);
+    window.addEventListener('pagehide', () => { stopStream(); SFX.dispose(); });
     document.addEventListener('visibilitychange', () => {
       if (!enteredViewer) return;
       if (document.hidden) stopStream();
